@@ -1,0 +1,30 @@
+# Python / Virtualenvs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local Agent_Orch runtime state & secrets
+.agent_orch/
+.local_llm/
+*.db
+*.db-wal
+*.db-shm
+.env*
+*.pem
+*.key
+
+node_modules/
+output/playwright/
+.playwright-cli/

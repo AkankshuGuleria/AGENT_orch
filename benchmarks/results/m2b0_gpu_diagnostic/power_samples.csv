@@ -1,0 +1,62 @@
+timestamp, clocks_event_reasons.active, clocks_event_reasons.sw_power_cap, clocks_event_reasons.sw_thermal_slowdown, clocks_event_reasons.hw_thermal_slowdown, clocks_event_reasons.hw_power_brake_slowdown
+2026/12/25 01:17:43.220, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:17:45.406, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:17:47.505, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:17:49.596, 0x0000000000000001, Not Active, Not Active, Not Active, Not Active
+2026/12/25 01:17:51.691, 0x0000000000000400, Not Active, Not Active, Not Active, Not Active
+2026/12/25 01:17:53.791, 0x0000000000000001, Not Active, Not Active, Not Active, Not Active
+2026/12/25 01:17:55.874, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:17:57.962, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:00.066, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:02.154, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:04.238, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:06.317, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:08.407, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:10.500, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:12.579, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:14.671, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:16.761, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:18.844, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:20.948, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:23.036, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:25.100, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:27.177, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:29.259, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:31.334, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:33.441, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:35.520, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:37.623, 0x0000000000000400, Not Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:39.687, 0x0000000000000001, Not Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:41.784, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:43.865, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:45.925, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:48.020, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:50.111, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:52.200, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:54.261, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:56.342, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:18:58.419, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:00.481, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:02.567, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:04.652, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:06.727, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:08.810, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:10.893, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:12.975, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:15.044, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:17.126, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:19.247, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:21.329, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:23.429, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:25.515, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:27.638, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:29.727, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:31.835, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:33.906, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:36.017, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:38.103, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:40.204, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:42.280, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:44.357, 0x0000000000000004, Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:46.446, 0x0000000000000400, Not Active, Not Active, Not Active, Not Active
+2026/12/25 01:19:48.527, 0x0000000000000001, Not Active, Not Active, Not Active, Not Active

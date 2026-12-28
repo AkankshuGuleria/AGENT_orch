@@ -1,0 +1,1009 @@
+{
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "python": "3.12.10"
+  },
+  "providers": {
+    "tokenizer_id": "hf-local:Systran/faster-whisper-tiny.en",
+    "tokenizer_exact": true,
+    "tree_sitter": {
+      "status": "available",
+      "tree_sitter_version": "0.27.0",
+      "supported_languages": [
+        "javascript",
+        "jsx",
+        "typescript",
+        "tsx",
+        "gdscript"
+      ],
+      "grammar_versions": {
+        "javascript": "0.25.0",
+        "jsx": "0.25.0",
+        "typescript": "0.23.2",
+        "tsx": "0.23.2",
+        "gdscript": "0.13.0"
+      },
+      "remaining_m19_languages": [
+        "go",
+        "rust",
+        "java",
+        "c",
+        "cpp",
+        "csharp",
+        "sql"
+      ],
+      "reason": null
+    },
+    "cartograph": {
+      "status": "available",
+      "executable_path": "C:\\Users\\hp\\.cargo\\bin\\cartograph.EXE",
+      "version": "0.1.0",
+      "spec_version": "V3",
+      "milestone": "M17",
+      "commit": "ccd09e4",
+      "target": "x86_64-pc-windows-msvc",
+      "supported_languages": [
+        "typescript",
+        "tsx",
+        "python"
+      ],
+      "supported_commands": [
+        "summary",
+        "trace",
+        "blast",
+        "diff",
+        "parse",
+        "normalize",
+        "match",
+        "version"
+      ],
+      "reason": null
+    }
+  },
+  "task_counts": {
+    "total": 24,
+    "dev": 14,
+    "heldout": 10
+  },
+  "matrix": {
+    "lexical_only": {
+      "2048": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 0.9125,
+          "precision_at_5": 0.7007,
+          "complete_evidence_rate": 0.95,
+          "complete_evidence_count": "19/20",
+          "test_inclusion_rate": 0.7143,
+          "test_inclusion_count": "10/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 1599.8,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.7798,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 0.8571,
+          "test_inclusion_count": "6/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 1620.8,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 0.7812,
+          "precision_at_5": 0.59,
+          "complete_evidence_rate": 0.875,
+          "complete_evidence_count": "7/8",
+          "test_inclusion_rate": 0.5714,
+          "test_inclusion_count": "4/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 1570.4,
+          "budget_failures": 0
+        }
+      },
+      "4096": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 0.9125,
+          "precision_at_5": 0.7007,
+          "complete_evidence_rate": 0.95,
+          "complete_evidence_count": "19/20",
+          "test_inclusion_rate": 0.7143,
+          "test_inclusion_count": "10/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 2266.0,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.7798,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 0.8571,
+          "test_inclusion_count": "6/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 2072.9,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 0.7812,
+          "precision_at_5": 0.59,
+          "complete_evidence_rate": 0.875,
+          "complete_evidence_count": "7/8",
+          "test_inclusion_rate": 0.5714,
+          "test_inclusion_count": "4/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 2536.2,
+          "budget_failures": 0
+        }
+      },
+      "8192": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 0.9125,
+          "precision_at_5": 0.7007,
+          "complete_evidence_rate": 0.95,
+          "complete_evidence_count": "19/20",
+          "test_inclusion_rate": 0.7143,
+          "test_inclusion_count": "10/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 2302,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.7798,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 0.8571,
+          "test_inclusion_count": "6/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 2106.1,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 0.7812,
+          "precision_at_5": 0.59,
+          "complete_evidence_rate": 0.875,
+          "complete_evidence_count": "7/8",
+          "test_inclusion_rate": 0.5714,
+          "test_inclusion_count": "4/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 2576.2,
+          "budget_failures": 0
+        }
+      }
+    },
+    "m1_baseline": {
+      "2048": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6813,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "20/20",
+          "test_inclusion_rate": 0.9286,
+          "test_inclusion_count": "13/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 1778.5,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6286,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 1819.3,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.755,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "8/8",
+          "test_inclusion_rate": 0.8571,
+          "test_inclusion_count": "6/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 1721.3,
+          "budget_failures": 0
+        }
+      },
+      "4096": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6813,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "20/20",
+          "test_inclusion_rate": 0.9286,
+          "test_inclusion_count": "13/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 3238,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6286,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 3363,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.755,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "8/8",
+          "test_inclusion_rate": 0.8571,
+          "test_inclusion_count": "6/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 3063,
+          "budget_failures": 0
+        }
+      },
+      "8192": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6813,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "20/20",
+          "test_inclusion_rate": 0.9286,
+          "test_inclusion_count": "13/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 4385.3,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6286,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 4544.6,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.755,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "8/8",
+          "test_inclusion_rate": 0.8571,
+          "test_inclusion_count": "6/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 4162.3,
+          "budget_failures": 0
+        }
+      }
+    },
+    "enhanced_no_pagerank": {
+      "2048": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 0.9875,
+          "precision_at_5": 0.6646,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "20/20",
+          "test_inclusion_rate": 0.9286,
+          "test_inclusion_count": "13/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 1782.6,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6143,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 1824.3,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 0.9688,
+          "precision_at_5": 0.735,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "8/8",
+          "test_inclusion_rate": 0.8571,
+          "test_inclusion_count": "6/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 1724.3,
+          "budget_failures": 0
+        }
+      },
+      "4096": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 0.9875,
+          "precision_at_5": 0.6646,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "20/20",
+          "test_inclusion_rate": 0.9286,
+          "test_inclusion_count": "13/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 3228.2,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6143,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 3375.9,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 0.9688,
+          "precision_at_5": 0.735,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "8/8",
+          "test_inclusion_rate": 0.8571,
+          "test_inclusion_count": "6/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 3021.5,
+          "budget_failures": 0
+        }
+      },
+      "8192": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 0.9875,
+          "precision_at_5": 0.6646,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "20/20",
+          "test_inclusion_rate": 0.9286,
+          "test_inclusion_count": "13/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 4385.4,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6143,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 4542.3,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 0.9688,
+          "precision_at_5": 0.735,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "8/8",
+          "test_inclusion_rate": 0.8571,
+          "test_inclusion_count": "6/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 4165.7,
+          "budget_failures": 0
+        }
+      }
+    },
+    "enhanced_pagerank": {
+      "2048": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 0.9875,
+          "precision_at_5": 0.6813,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "20/20",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "14/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 1781.2,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6429,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 1821.1,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 0.9688,
+          "precision_at_5": 0.735,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "8/8",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 1725.3,
+          "budget_failures": 0
+        }
+      },
+      "4096": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 0.9875,
+          "precision_at_5": 0.6813,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "20/20",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "14/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 3251.2,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6429,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 3380.7,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 0.9688,
+          "precision_at_5": 0.735,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "8/8",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 3070,
+          "budget_failures": 0
+        }
+      },
+      "8192": {
+        "all": {
+          "task_count": 24,
+          "known_task_count": 20,
+          "unknown_task_count": 4,
+          "recall_at_5": 0.9875,
+          "precision_at_5": 0.6813,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "20/20",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "14/14",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/4",
+          "avg_tokens": 4654.9,
+          "budget_failures": 0
+        },
+        "dev": {
+          "task_count": 14,
+          "known_task_count": 12,
+          "unknown_task_count": 2,
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6429,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "12/12",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 4806.6,
+          "budget_failures": 0
+        },
+        "heldout": {
+          "task_count": 10,
+          "known_task_count": 8,
+          "unknown_task_count": 2,
+          "recall_at_5": 0.9688,
+          "precision_at_5": 0.735,
+          "complete_evidence_rate": 1.0,
+          "complete_evidence_count": "8/8",
+          "test_inclusion_rate": 1.0,
+          "test_inclusion_count": "7/7",
+          "false_answer_rate_on_unknown": 0.0,
+          "false_answer_unknown_count": "0/2",
+          "avg_tokens": 4442.5,
+          "budget_failures": 0
+        }
+      }
+    }
+  },
+  "misses_sample": [
+    {
+      "strategy": "lexical_only",
+      "budget": 2048,
+      "task_id": "T02",
+      "split": "dev",
+      "family": "exact_name",
+      "reasons": [
+        "missing_relevant_test"
+      ],
+      "query": "Fix cancelExistingOrder and abort_order payload handling",
+      "required_files": [
+        "src/client/ordersApi.ts",
+        "api/routes/orders.py"
+      ],
+      "relevant_tests": [
+        "tests/test_orders_api.py"
+      ],
+      "top5_rendered": [
+        "api/routes/orders.py",
+        "src/client/ordersApi.ts",
+        "api/routes/billing.py"
+      ]
+    },
+    {
+      "strategy": "lexical_only",
+      "budget": 2048,
+      "task_id": "T15",
+      "split": "heldout",
+      "family": "multi_hop",
+      "reasons": [
+        "incomplete_evidence",
+        "recall_at_5=0.25"
+      ],
+      "query": "Trace full checkout flow from CheckoutButton TSX click to order_ledger database table",
+      "required_files": [
+        "src/components/CheckoutButton.tsx",
+        "src/client/ordersApi.ts",
+        "api/routes/orders.py",
+        "api/models/ledger.py"
+      ],
+      "relevant_tests": [
+        "tests/test_orders_api.py"
+      ],
+      "top5_rendered": [
+        "db/schema.sql",
+        "src/components/CheckoutButton.tsx",
+        "tests/test_orders_api.py",
+        "src/components/RefundBanner.tsx",
+        "PROJECT_RULES.md"
+      ]
+    },
+    {
+      "strategy": "lexical_only",
+      "budget": 2048,
+      "task_id": "T16",
+      "split": "heldout",
+      "family": "multi_hop",
+      "reasons": [
+        "missing_relevant_test"
+      ],
+      "query": "What breaks downstream if audit_events foreign key column order_id changes?",
+      "required_files": [
+        "db/schema.sql",
+        "api/models/ledger.py"
+      ],
+      "relevant_tests": [
+        "tests/test_billing_api.py"
+      ],
+      "top5_rendered": [
+        "db/schema.sql",
+        "PROJECT_RULES.md",
+        "api/routes/orders.py",
+        "api/models/ledger.py"
+      ]
+    },
+    {
+      "strategy": "lexical_only",
+      "budget": 2048,
+      "task_id": "T17",
+      "split": "heldout",
+      "family": "godot_scene_wiring",
+      "reasons": [
+        "missing_relevant_test"
+      ],
+      "query": "Which script handles RepairDialog scene UI and its PreviewDiffLabel node?",
+      "required_files": [
+        "scenes/repair_dialog.tscn",
+        "scripts/repair_preview.gd"
+      ],
+      "relevant_tests": [
+        "tests/test_repair_preview.gd"
+      ],
+      "top5_rendered": [
+        "scenes/repair_dialog.tscn",
+        "scenes/main_editor.tscn",
+        "scenes/audio_panel.tscn",
+        "scripts/scene_registry.gd",
+        "scripts/repair_preview.gd"
+      ]
+    },
+    {
+      "strategy": "m1_baseline",
+      "budget": 2048,
+      "task_id": "T16",
+      "split": "heldout",
+      "family": "multi_hop",
+      "reasons": [
+        "missing_relevant_test"
+      ],
+      "query": "What breaks downstream if audit_events foreign key column order_id changes?",
+      "required_files": [
+        "db/schema.sql",
+        "api/models/ledger.py"
+      ],
+      "relevant_tests": [
+        "tests/test_billing_api.py"
+      ],
+      "top5_rendered": [
+        "api/routes/orders.py",
+        "db/schema.sql",
+        "api/models/ledger.py",
+        "api/routes/notifications.py",
+        "src/client/ordersApi.ts"
+      ]
+    },
+    {
+      "strategy": "m1_baseline",
+      "budget": 4096,
+      "task_id": "T16",
+      "split": "heldout",
+      "family": "multi_hop",
+      "reasons": [
+        "missing_relevant_test"
+      ],
+      "query": "What breaks downstream if audit_events foreign key column order_id changes?",
+      "required_files": [
+        "db/schema.sql",
+        "api/models/ledger.py"
+      ],
+      "relevant_tests": [
+        "tests/test_billing_api.py"
+      ],
+      "top5_rendered": [
+        "api/routes/orders.py",
+        "db/schema.sql",
+        "api/models/ledger.py",
+        "api/routes/notifications.py",
+        "src/client/ordersApi.ts"
+      ]
+    },
+    {
+      "strategy": "enhanced_no_pagerank",
+      "budget": 2048,
+      "task_id": "T15",
+      "split": "heldout",
+      "family": "multi_hop",
+      "reasons": [
+        "recall_at_5=0.75"
+      ],
+      "query": "Trace full checkout flow from CheckoutButton TSX click to order_ledger database table",
+      "required_files": [
+        "src/components/CheckoutButton.tsx",
+        "src/client/ordersApi.ts",
+        "api/routes/orders.py",
+        "api/models/ledger.py"
+      ],
+      "relevant_tests": [
+        "tests/test_orders_api.py"
+      ],
+      "top5_rendered": [
+        "src/components/CheckoutButton.tsx",
+        "api/routes/orders.py",
+        "db/schema.sql",
+        "tests/test_orders_api.py",
+        "src/client/ordersApi.ts"
+      ]
+    },
+    {
+      "strategy": "enhanced_no_pagerank",
+      "budget": 2048,
+      "task_id": "T16",
+      "split": "heldout",
+      "family": "multi_hop",
+      "reasons": [
+        "missing_relevant_test"
+      ],
+      "query": "What breaks downstream if audit_events foreign key column order_id changes?",
+      "required_files": [
+        "db/schema.sql",
+        "api/models/ledger.py"
+      ],
+      "relevant_tests": [
+        "tests/test_billing_api.py"
+      ],
+      "top5_rendered": [
+        "db/schema.sql",
+        "api/routes/orders.py",
+        "api/models/ledger.py",
+        "api/routes/notifications.py",
+        "src/client/ordersApi.ts"
+      ]
+    },
+    {
+      "strategy": "enhanced_no_pagerank",
+      "budget": 4096,
+      "task_id": "T15",
+      "split": "heldout",
+      "family": "multi_hop",
+      "reasons": [
+        "recall_at_5=0.75"
+      ],
+      "query": "Trace full checkout flow from CheckoutButton TSX click to order_ledger database table",
+      "required_files": [
+        "src/components/CheckoutButton.tsx",
+        "src/client/ordersApi.ts",
+        "api/routes/orders.py",
+        "api/models/ledger.py"
+      ],
+      "relevant_tests": [
+        "tests/test_orders_api.py"
+      ],
+      "top5_rendered": [
+        "src/components/CheckoutButton.tsx",
+        "api/routes/orders.py",
+        "db/schema.sql",
+        "tests/test_orders_api.py",
+        "src/client/ordersApi.ts"
+      ]
+    },
+    {
+      "strategy": "enhanced_no_pagerank",
+      "budget": 4096,
+      "task_id": "T16",
+      "split": "heldout",
+      "family": "multi_hop",
+      "reasons": [
+        "missing_relevant_test"
+      ],
+      "query": "What breaks downstream if audit_events foreign key column order_id changes?",
+      "required_files": [
+        "db/schema.sql",
+        "api/models/ledger.py"
+      ],
+      "relevant_tests": [
+        "tests/test_billing_api.py"
+      ],
+      "top5_rendered": [
+        "db/schema.sql",
+        "api/routes/orders.py",
+        "api/models/ledger.py",
+        "api/routes/notifications.py",
+        "src/client/ordersApi.ts"
+      ]
+    },
+    {
+      "strategy": "enhanced_pagerank",
+      "budget": 2048,
+      "task_id": "T15",
+      "split": "heldout",
+      "family": "multi_hop",
+      "reasons": [
+        "recall_at_5=0.75"
+      ],
+      "query": "Trace full checkout flow from CheckoutButton TSX click to order_ledger database table",
+      "required_files": [
+        "src/components/CheckoutButton.tsx",
+        "src/client/ordersApi.ts",
+        "api/routes/orders.py",
+        "api/models/ledger.py"
+      ],
+      "relevant_tests": [
+        "tests/test_orders_api.py"
+      ],
+      "top5_rendered": [
+        "src/components/CheckoutButton.tsx",
+        "db/schema.sql",
+        "tests/test_orders_api.py",
+        "src/client/ordersApi.ts",
+        "api/routes/orders.py"
+      ]
+    },
+    {
+      "strategy": "enhanced_pagerank",
+      "budget": 4096,
+      "task_id": "T15",
+      "split": "heldout",
+      "family": "multi_hop",
+      "reasons": [
+        "recall_at_5=0.75"
+      ],
+      "query": "Trace full checkout flow from CheckoutButton TSX click to order_ledger database table",
+      "required_files": [
+        "src/components/CheckoutButton.tsx",
+        "src/client/ordersApi.ts",
+        "api/routes/orders.py",
+        "api/models/ledger.py"
+      ],
+      "relevant_tests": [
+        "tests/test_orders_api.py"
+      ],
+      "top5_rendered": [
+        "src/components/CheckoutButton.tsx",
+        "db/schema.sql",
+        "tests/test_orders_api.py",
+        "src/client/ordersApi.ts",
+        "api/routes/orders.py"
+      ]
+    }
+  ],
+  "strategy_latency_ms": {
+    "lexical_only": {
+      "p50": 431.95,
+      "p95": 604.06
+    },
+    "m1_baseline": {
+      "p50": 456.59,
+      "p95": 579.12
+    },
+    "enhanced_no_pagerank": {
+      "p50": 420.7,
+      "p95": 517.63
+    },
+    "enhanced_pagerank": {
+      "p50": 469.26,
+      "p95": 627.09
+    }
+  },
+  "performance_scale": {
+    "sample_size": 5,
+    "fixture": "perf-scale-150",
+    "cold_index_ms": {
+      "p50": 592.46,
+      "p95": 939.0
+    },
+    "unchanged_warm_ms": {
+      "p50": 407.68,
+      "p95": 530.62
+    },
+    "one_file_reindex_ms": {
+      "p50": 406.53,
+      "p95": 537.08
+    },
+    "compile_no_pagerank_ms": {
+      "p50": 636.1,
+      "p95": 733.19
+    },
+    "compile_pagerank_ms": {
+      "p50": 649.81,
+      "p95": 735.28
+    },
+    "pagerank_p95_overhead_pct": 0.28,
+    "peak_tracemalloc_kib": 1390.27
+  },
+  "pagerank_gate_decision": {
+    "heldout_2k_complete_no_pr": "8/8",
+    "heldout_2k_complete_pr": "8/8",
+    "heldout_4k_complete_no_pr": "8/8",
+    "heldout_4k_complete_pr": "8/8",
+    "heldout_2k_recall_no_pr": 0.9688,
+    "heldout_2k_recall_pr": 0.9688,
+    "heldout_4k_recall_no_pr": 0.9688,
+    "heldout_4k_recall_pr": 0.9688,
+    "pagerank_p95_overhead_pct": 0.28,
+    "promote_to_default": false
+  }
+}

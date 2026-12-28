@@ -1,0 +1,52 @@
+{
+  "captured_at": "2026-12-24T17:29:21Z",
+  "git_branch": "master",
+  "git_head": null,
+  "environment": {
+    "python_version": "3.12.10",
+    "sqlite_version": "3.49.1",
+    "cartograph": "0.1.0 (spec V3, M17, commit ccd09e4)",
+    "tree_sitter_installed_before_m1b": false,
+    "tiktoken_installed_before_m1b": false,
+    "ollama_installed": false
+  },
+  "checks": {
+    "pytest_passed": 12,
+    "pytest_failed": 0,
+    "ruff_errors": 0,
+    "mypy_errors": 0
+  },
+  "cold_handoff_audit": {
+    "used_independent_process": false,
+    "notes": "tests/test_context_and_handoff.py::_cold_receiving_agent_analyze ran in-process by deserializing ContextPackage JSON and checking cited files/symbols/strings."
+  },
+  "self_benchmark": {
+    "repository": "D:\\AGENT_ORCH",
+    "files_scanned": 55,
+    "symbols_indexed": 181,
+    "edges_indexed": 192,
+    "cold_index_ms": 624.04,
+    "warm_index_ms": 153.88,
+    "full_repo_tokens": 67697,
+    "budget_runs": [
+      {
+        "token_budget": 2048,
+        "estimated_tokens": 2040,
+        "token_savings_pct": 96.99,
+        "compile_ms": 155.35
+      },
+      {
+        "token_budget": 4096,
+        "estimated_tokens": 3836,
+        "token_savings_pct": 94.33,
+        "compile_ms": 154.05
+      },
+      {
+        "token_budget": 8192,
+        "estimated_tokens": 8114,
+        "token_savings_pct": 88.01,
+        "compile_ms": 160.4
+      }
+    ]
+  }
+}

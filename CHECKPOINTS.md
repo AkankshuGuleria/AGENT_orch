@@ -1,0 +1,72 @@
+# Agent_Orch Checkpoints
+
+This file tracks verified milestone completion state so any new AI coding agent or developer can resume accurately from observed workspace evidence.
+
+---
+
+## Checkpoint: Milestone 2A Complete (`2026-12-24`)
+
+### 1. Verification Status Summary
+- **Passed Checks:**
+  - `pytest -v d:\AGENT_ORCH\tests` -> **`30 passed in 117.78s`** (`0 failed`, `0 skipped`; preserves all 25 M1A/M1B tests plus 5 new M2A integration/concurrency/migration/handoff suites).
+  - `ruff check d:\AGENT_ORCH\src d:\AGENT_ORCH\tests d:\AGENT_ORCH\benchmarks` -> **`All checks passed!`** (`exit 0`).
+  - `mypy --config-file d:\AGENT_ORCH\pyproject.toml d:\AGENT_ORCH\src` -> **`Success: no issues found in 29 source files`** (`exit 0`).
+  - Frozen 24-task retrieval regression check (`benchmarks/results/m2a_regression_eval_results.json` vs `benchmarks/results/m1b_eval_results.json`): **`0` accuracy differences (`ACCURACY_DIFFS: []`)**; held-out complete evidence stays `8/8` (`1.0`), held-out `recall_at_5` stays `0.9688`, `promote_to_default` stays `false` (`enhanced_no_pagerank` default, `enhanced_pagerank` opt-in), `0` budget failures.
+- **Failed Checks:** None.
+- **Unrun Checks:**
+  - **Live local LLM & external coding-model tokenizer verification:** `ollama` and external coding-model tokenizers (`Qwen`/`Llama`/`DeepSeek`/`StarCoder`) are not installed offline in `C:\Users\hp\.cache\huggingface\hub` (only `models--Systran--faster-whisper-tiny.en` is cached locally). Resume token counts accurately carry `target_model_fit_verified=false` and explicit `tokenizer_attribution`; live model completion checks remain unrun.
+
+---
+
+### 2. M2A Capabilities Implemented & Verified
+1. **Schema Migration v3 (`tasks`, `task_events`, `verification_records`):**
+   - Strictly project- and worktree-scoped durable tasks with monotonic `version`, `owner`, `status` (`open`, `in_progress`, `blocked`, `completed`, `cancelled`), `acceptance_criteria`, `next_action`, `linked_snapshot_id`, and `linked_refs`.
+   - Verified populated Schema v2 -> v3 upgrade + safe idempotent reopen preserving projects, `project_state`, per-project `files_fts_<hex>`, `context_snapshots`, and FTS search results (`tests/test_task_journal.py`).
+2. **Atomic Ownership, Journal Events & Audited Recovery:**
+   - Ordered append-only event log (`seq`, `event_id`, `task_version`, `event_kind`, `actor`, sanitized `summary`, `rationale`, `supersedes_event_id`).
+   - Enforces `BEGIN IMMEDIATE` SQLite transactions (`Database.immediate_transaction`) with conditional `UPDATE ... WHERE version = ?` and matching event insertion inside the same transaction. Verified concurrent claim contention yields exactly 1 winner (`exit 0`) and 1 conflict (`exit 4`), and mid-transaction injected failures roll back cleanly with 0 partial events or verification rows.
+   - Explicit `task recover` increments version to fence stale prior writers; `sanitize_external_text` redacts secrets and strips ANSI/control chars before persistence; oversized notes/raw diffs/raw transcripts are rejected (`exit 3`).
+3. **Revision-Bound Verification Evidence & Strict Origin Separation:**
+   - Captures `(project_id, worktree_id, git_head, git_dirty, tested_fingerprint, tested_files)` at recording time (detecting uncommitted edits outside `HEAD`).
+   - Separates `origin="reported"` from `origin="observed"`. CLI `task verify-record` strictly rejects `--origin observed` (`exit 3`) so manually claimed `'passed'` results can never impersonate machine-observed verification.
+   - Read-time currency checks downgrade any uncommitted referenced-file or fingerprint drift to `stale-uncommitted-drift` while retaining the historical record intact.
+4. **Strictly Read-Only `task resume` & Non-Truncating Budget Policy:**
+   - Fails closed across projects and mismatched worktrees even at identical `HEAD` commits (`exit 6`).
+   - Never mutates DB rows, claims, ownership, or snapshots (`tests/test_m2a_handoff_lifecycle.py` asserts identical `tasks`/`task_events`/`verification_records`/`context_snapshots` counts before and after `task resume`).
+   - Never silently truncates `stale_warnings`, `constraints`, `failed_attempts`, `active_blockers`, `acceptance_criteria`, or `last_verification` (`BudgetTooSmallError`, `exit 2`).
+
+---
+
+### 3. M1B Performance Investigation & Regression Comparison
+
+`cProfile` profiling of `ContextCompiler.compile()` on the 150-file `perf-scale-150` fixture (`0.763s` total compile time) confirmed why M1B increased latency relative to M1A (`~155ms` on 55 files with `chars/4`) and showed that ranking/graph computation itself is NOT the bottleneck:
+- **`0.329s` (43.1%):** 5 synchronous `git` subprocess calls inside `detect_git_state(root)` (`rev-parse --abbrev-ref`, `rev-parse --short HEAD`, `rev-parse --git-common-dir`, `rev-list --max-parents=0 HEAD`, `status --porcelain`).
+- **`0.228s` (29.9%):** 56 repeated `tokenizers.Tokenizer.encode(...)` BPE calls during greedy excerpt packing, budget trimming, and fixed-point convergence.
+- **`0.132s` (17.3%):** Repeated `rglob("tokenizer.json")` cache discovery and `Tokenizer.from_file(...)` initialization inside `resolve_token_counter()`.
+- **`0.074s` (9.7%):** SQLite queries, symbol/FTS5 scoring, edge traversal, and PageRank combined.
+
+Per Milestone 2A instructions, M1B ranking behavior and default strategies were preserved untouched. Comparison on `perf-scale-150` (5 repeats, exact Whisper BPE):
+- **M1B Compile (`enhanced_no_pagerank` / `enhanced_pagerank`):** `816.94 ms` / `745.08 ms` (p50), `896.99 ms` / `859.27 ms` (p95), `tracemalloc` peak `1402.48 KiB`.
+- **M2A Compile (`enhanced_no_pagerank` / `enhanced_pagerank`):** `636.10 ms` / `649.81 ms` (p50), `733.19 ms` / `735.28 ms` (p95, `+0.28%` p95 overhead), `tracemalloc` peak `1390.27 KiB`.
+
+---
+
+### 4. Known Limitations (Honest Scope Boundaries)
+1. **Tokenizer Target Attribution:** Cached offline Whisper BPE (`hf-local:Systran/faster-whisper-tiny.en`) measures deterministic payload byte/token consistency, **not** coding-model compatibility (`Qwen`/`Llama`/`DeepSeek`). Prompt target-model fit stays explicitly marked `target_model_fit_verified=false` until an offline coding-model tokenizer JSON is provided.
+2. **Remaining M1.9 Languages:** `Go`, `Rust`, `Java`, `C`, `C++`, and `C#` remain Tier-3 (file inventory + per-project FTS5); `SQL` remains structural DDL regex.
+3. **Manual Verification Origin:** M2A provides no general command runner (intentionally deferred to M6); therefore `task verify-record` entries remain `origin="reported"`.
+4. **Latency Hotspots Still Present:** `detect_git_state` subprocess overhead and per-call HF tokenizer reloads were diagnosed via `cProfile` and left intact pending a dedicated optimization pass outside M2A.
+
+---
+
+### 5. Recommended Next Step (**M2B.0 — Offline Coding-Model A/B Evaluation**)
+Before implementing full 7-layer semantic/procedural memory or vector retrieval, place one real coding-model tokenizer (`tokenizer.json`) and local runner (e.g., `Qwen2.5-Coder` in Ollama/llama.cpp) offline and execute the smallest controlled A/B experiment on `eval_set.json` + the Godot repair workflow (`Baseline Prompt` vs `ContextPackage` vs `Task Resume` at identical `2048`/`4096` windows), scoring actual target identification, failed-approach avoidance, and stale-test catch rate.
+
+---
+
+## Checkpoint: Milestone 1B Complete (`2026-12-24`)
+- Implemented per-project SQLite FTS5 tables (`Schema v2`), `--project` non-mutating override, `worktree_id` tracking, atomic index generations, offline `TreeSitterProvider` (`GDScript` + `JS/JSX/TS/TSX`), bounded `.tscn` scene reader, Cartograph scan-boundary sanitization, opt-in PageRank gating (`ADR-0007`), pluggable offline tokenizer, `context-expand`, and independent OS-process Godot cold handoff (`tests/test_cold_handoff_process.py`).
+
+## Historical Baseline: Milestone 0 & Milestone 1A (`2026-12-24`)
+- M0 completed evaluation of Cartograph (`97bfc1d` / `ccd09e4`) and 16 reference tools (`RESEARCH.md`), ADRs `0001`–`0005`.
+- M1A completed initial vertical slice (`12/12` pytest tests, `benchmarks/baseline_m1a.json`) with shared `files_fts` and in-process cold-handoff validation.

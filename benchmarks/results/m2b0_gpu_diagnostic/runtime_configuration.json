@@ -1,0 +1,84 @@
+{
+  "manifest": {
+    "model_id": "Qwen2.5-Coder-1.5B-Instruct-Q4_K_M",
+    "gguf_repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+    "gguf_filename": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "gguf_bytes": 1117320768,
+    "gguf_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "tokenizer_repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_json_oid": "443909a61d429dff23010e5bddd28ff530edda00",
+    "tokenizer_config_sha256": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4",
+    "tokenizer_config_oid": "acee076f49bf3c0298e15de0909d1da7b392f0c3",
+    "llama_release_tag": "b13700",
+    "llama_asset_name": "llama-b13700-bin-win-vulkan-x64.zip",
+    "llama_asset_url": "https://github.com/ggml-org/llama.cpp/releases/download/b13700/llama-b13700-bin-win-vulkan-x64.zip",
+    "llama_asset_sha256": "8004d6a1a3ae38f1ba6476d230965b4ef464e8e18d901c743ac8286d7beafde5",
+    "llama_asset_upstream_digest_verified": true,
+    "llama_server_sha256": "6cc2392721f5aa57b448753962ac77dd0607628b45835a9c956957b42229fd4f",
+    "llama_version_output": "version: 1.2.0-dev (build 13700, commit 2f0d9de96)\nbuilt with Clang 22.1.8 for Windows x86_64",
+    "installed_at_utc": "2026-12-25T00:51:08+05:30"
+  },
+  "decoding": {
+    "temperature": 0.0,
+    "top_k": 1,
+    "top_p": 1.0,
+    "seed": 42,
+    "max_tokens": 384,
+    "cache_prompt": false
+  },
+  "endpoint": "/v1/chat/completions",
+  "timeout_s": 120,
+  "transport": "stream=true for first content timing, include_usage=true",
+  "commands": [
+    [
+      ".local_llm\\llama_cpp\\b13700\\llama-server.exe",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "50173",
+      "--model",
+      ".local_llm\\models\\Qwen2.5-Coder-1.5B-Instruct\\qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+      "--ctx-size",
+      "2048",
+      "--n-gpu-layers",
+      "99",
+      "--threads",
+      "8",
+      "--no-context-shift"
+    ],
+    [
+      ".local_llm\\llama_cpp\\b13700\\llama-server.exe",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "50012",
+      "--model",
+      ".local_llm\\models\\Qwen2.5-Coder-1.5B-Instruct\\qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+      "--ctx-size",
+      "4096",
+      "--n-gpu-layers",
+      "99",
+      "--threads",
+      "8",
+      "--no-context-shift"
+    ]
+  ],
+  "windows": [
+    2048,
+    4096
+  ],
+  "original_status": "completed",
+  "trials": 72,
+  "original": {
+    "threads": 8,
+    "benchmark_rerun": false,
+    "requested_layers": 99,
+    "chat_template": "Qwen ChatML",
+    "stream": false,
+    "safety_margin": 16,
+    "reserve": 384,
+    "gpu_auto_fallback": 0,
+    "context_shift": false
+  }
+}

@@ -1,0 +1,3 @@
+Available devices:
+  Vulkan0: Intel(R) UHD Graphics (8025 MiB, 7368 MiB free)
+  Vulkan1: NVIDIA GeForce RTX 3050 Laptop GPU (3962 MiB, 3367 MiB free)
