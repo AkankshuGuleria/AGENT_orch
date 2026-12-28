@@ -4,6 +4,21 @@ This file tracks verified milestone completion state so any new AI coding agent 
 
 ---
 
+## Checkpoint: Milestone 4 Complete — Model Adapters, Router & External Reasoning (`2026-12-28`)
+
+### 1. Verification Status Summary
+- **Passed Checks:**
+  - `pytest -v d:\AGENT_ORCH\tests` -> **`69 passed in 203.62s (0:03:23)`** (`0` failed, `0` skipped; includes all M1–M2.6 tests plus 3 new `test_m4_adapters_and_reasoning.py` suites covering adapter privacy/loopback gates, zero-paid-API routing & escalation, and full `UNDERSTAND -> LEARN -> COMPLETED` state machine with approval/retry/escalation).
+  - `ruff check d:\AGENT_ORCH\src d:\AGENT_ORCH\tests d:\AGENT_ORCH\benchmarks` -> **`All checks passed!`** (`exit 0`).
+  - `mypy --config-file d:\AGENT_ORCH\pyproject.toml d:\AGENT_ORCH\src` -> **`Success: no issues found in 43 source files`** (`exit 0`).
+- **Implemented:**
+  - **M4.1–M4.2 (`src/agent_orch/adapters/models.py`, `providers.py`):** Provider-independent `ModelAdapter` contract, loopback local runtimes (`LlamaCppAdapter`, `Ollama`, `LM Studio`), coding-agent CLI probes (`codex`, `claude`), always-offline `ManualHandoffAdapter`, and strict `--allow-remote` + env key opt-in remote adapters (`OpenAI-compatible`, `OpenRouter`, `Anthropic`, `Gemini`).
+  - **M4.3 (`src/agent_orch/adapters/router.py`, `agent list|route`):** `ModelRouter` enforcing local zero-paid-API policy by default, capability/context filtering, rejection rationale reporting, and `select_escalation`.
+  - **M4.4 (`Schema v7`, `src/agent_orch/reasoning/workflow.py`, `workflow start|list|status|approve`):** Durable SQLite `reasoning_runs` state machine enforcing `UNDERSTAND -> DECOMPOSE -> INVESTIGATE -> HYPOTHESIZE -> PLAN -> IMPLEMENT -> VERIFY -> REVIEW -> RECOVER -> LEARN -> COMPLETED`, human approval gates (`awaiting_approval`), classified failures, bounded retry escalation, and observed-verification gating (`ADR-0010`).
+- **Next Recommended Milestones:** **M3.4** (`Cross-agent handoff & larger local model benchmark`) or **M5.2–M5.4** (`Task execution leases/deadlock detection, automated DAG dispatch & gated worktree integration`).
+
+---
+
 ## Checkpoint: M2.4 Progressive Drill-Down, M2.5 Local Vector & M2.6 Retrieval Benchmark (`2026-12-28`)
 
 ### 1. Verification Status Summary

@@ -8,7 +8,7 @@ Agent_Orch preserves accurate, evidence-backed engineering context across multip
 
 ## Current status
 
-Schema v6 adds memory TTL expiry (`expires_at`) on top of v5 task dependencies/roles and v4 evidence-bound checkout memory.
+Schema v7 adds durable external reasoning workflows (`reasoning_runs`) on top of v6 memory TTL expiry, v5 task dependencies/roles, and v4 evidence-bound checkout memory.
 See [the current checkpoint](CHECKPOINTS.md) for measured results and open milestones.
 
 ### What Works Today

@@ -70,10 +70,10 @@ Each milestone is broken into numbered engineering tasks with explicit dependenc
 ---
 
 ## Milestone 4 — Model Adapters and Reasoning Workflows
-- M4.1: Provider-independent `ModelAdapter` interface with capability declarations (context window, tools, JSON schema, local/remote, cost, privacy).
-- M4.2: Local adapters (Ollama, LM Studio, llama.cpp) and opt-in remote adapters (OpenAI-compatible, Anthropic, Gemini, OpenRouter). **Partial. Qwen ChatML via llama.cpp has a live smoke test.**
-- M4.3: Cost/privacy/capability-aware model router supporting 100% local zero-paid-API mode.
-- M4.4: External Reasoning State Machine (`UNDERSTAND -> DECOMPOSE -> INVESTIGATE -> HYPOTHESIZE -> PLAN -> IMPLEMENT -> VERIFY -> REVIEW -> RECOVER -> LEARN`) with bounded retries and escalation.
+- M4.1 (Completed): Provider-independent `ModelAdapter` interface (`src/agent_orch/adapters/models.py`) with explicit context window, tools, structured output, tier, local/remote privacy, and pricing declarations.
+- M4.2 (Completed): Local loopback adapters (`LlamaCppAdapter`, `Ollama`, `LM Studio`), coding-agent CLI probes (`codex`, `claude`), always-offline `ManualHandoffAdapter`, and explicit `--allow-remote` opt-in remote adapters (`OpenAI-compatible`, `OpenRouter`, `Anthropic`, `Gemini`) (`src/agent_orch/adapters/providers.py`).
+- M4.3 (Completed): Cost/privacy/capability-aware `ModelRouter` supporting `100%` local zero-paid-API mode (`local_only=True` default) and escalation (`src/agent_orch/adapters/router.py`, `agent list|route`).
+- M4.4 (Completed): Durable Schema v7 External Reasoning State Machine (`UNDERSTAND -> DECOMPOSE -> INVESTIGATE -> HYPOTHESIZE -> PLAN -> IMPLEMENT -> VERIFY -> REVIEW -> RECOVER -> LEARN -> COMPLETED`, `src/agent_orch/reasoning/workflow.py`) with human-approval gates, hypothesis/alternative tracking, bounded retry escalation, and observed-verification enforcement (`workflow start|list|status|approve`).
 
 ---
 

@@ -30,7 +30,7 @@ from agent_orch.registry.service import (
     detect_git_state,
 )
 from agent_orch.security.filters import ProjectMismatchError, SecurityBoundaryError
-from agent_orch.storage.db import Database, fts_table_name
+from agent_orch.storage.db import SCHEMA_VERSION, Database, fts_table_name
 from agent_orch.storage.repository import WorkspaceRepository
 from agent_orch.tasks.journal import TaskJournalService
 from benchmarks.fixtures import build_godot_repair_fixture, build_webapp_fullstack_fixture
@@ -176,9 +176,9 @@ def test_v2_to_v3_migration_preserves_registry_fts_snapshots_and_reopens(
     conn.commit()
     conn.close()
 
-    # First open upgrades v2 -> v6 safely
+    # First open upgrades legacy Schema v2 DB cleanly to current SCHEMA_VERSION
     db = Database(db_path)
-    assert db.schema_version() == 6
+    assert db.schema_version() == SCHEMA_VERSION
     store = WorkspaceRepository(db)
 
     proj = store.get_project("v2-shop")
@@ -203,7 +203,7 @@ def test_v2_to_v3_migration_preserves_registry_fts_snapshots_and_reopens(
     )
 
     db_reopened = Database(db_path)
-    assert db_reopened.schema_version() == 6
+    assert db_reopened.schema_version() == SCHEMA_VERSION
     store2 = WorkspaceRepository(db_reopened)
     assert store2.get_task(t.task_id, project_id=pid, worktree_id=proj.worktree_id).objective == (
         "Test migrated task storage"

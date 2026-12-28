@@ -11,7 +11,7 @@ from pathlib import Path
 
 from agent_orch.models import utc_now_iso
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 _VALID_HEX_RE = re.compile(r"^[0-9a-f]{32}$")
 
@@ -448,6 +448,30 @@ class Database:
                 conn.execute(
                     "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
                     (6, utc_now_iso()),
+                )
+
+            if 7 not in applied:
+                conn.execute("""
+                    CREATE TABLE IF NOT EXISTS reasoning_runs (
+                        run_id TEXT PRIMARY KEY,
+                        project_id TEXT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
+                        worktree_id TEXT NOT NULL,
+                        task_id TEXT,
+                        objective TEXT NOT NULL,
+                        phase TEXT NOT NULL,
+                        status TEXT NOT NULL,
+                        state_json TEXT NOT NULL,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    )
+                """)
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_reasoning_project "
+                    "ON reasoning_runs(project_id, worktree_id, updated_at DESC)"
+                )
+                conn.execute(
+                    "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
+                    (7, utc_now_iso()),
                 )
 
     def schema_version(self) -> int:

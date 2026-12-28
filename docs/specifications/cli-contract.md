@@ -50,4 +50,6 @@ Every command accepts global options (`--home`, `--project <slug|id>`, `--json`)
 | `agent-orch worktree create\|compare` | Operational | Manage and compare isolated Git worktrees for a registered project |
 | `agent-orch local-ask "<prompt>" --server ... --model ... --tokenizer-dir ...` | Operational | Run local loopback llama.cpp inference over an untrusted text prompt |
 | `agent-orch audit \| backup \| restore` | Operational | Integrity-check workspace DB, create snapshot backups, or restore to an empty workspace |
+| `agent-orch agent list \| route` | Operational | Probe model/CLI/manual adapters and run zero-paid-API or opt-in remote routing (`M4.1–M4.3`) |
+| `agent-orch workflow start \| list \| status \| approve` | Operational | Persist and gate M4.4 external reasoning runs (`UNDERSTAND -> LEARN`, `Schema v7`) |
 | `agent-orch serve --mcp \| dashboard` | Operational | Start stdio MCP server or local FastAPI control dashboard |

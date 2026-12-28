@@ -15,6 +15,9 @@ from rich.table import Table
 
 from agent_orch import __version__
 from agent_orch.adapters.cartograph import CartographAdapter
+from agent_orch.adapters.models import CodingTier
+from agent_orch.adapters.providers import build_default_adapters
+from agent_orch.adapters.router import ModelRouter, RoutingPolicy
 from agent_orch.context.compiler import (
     BudgetTooSmallError,
     ContextCompiler,
@@ -40,6 +43,7 @@ from agent_orch.models import (
     ToolAvailability,
     VerificationResultStatus,
 )
+from agent_orch.reasoning.workflow import ReasoningWorkflowEngine, WorkflowError
 from agent_orch.registry.service import ProjectRegistry
 from agent_orch.registry.worktrees import compare_worktrees, create_worktree
 from agent_orch.security.filters import (
@@ -84,6 +88,7 @@ class RuntimeServices:
         self.pipeline = IndexingPipeline(self.repo, self.cartograph, self.treesitter)
         self.compiler = ContextCompiler(self.repo, self.pipeline)
         self.tasks = TaskJournalService(self.repo, self.compiler)
+        self.reasoning = ReasoningWorkflowEngine(self.db, self.repo)
 
 
 def _emit_json(data: Any) -> None:
@@ -1823,6 +1828,219 @@ def worktree_compare(ctx: typer.Context, candidate: str) -> None:
         _emit_json(result.model_dump())
     except Exception as exc:
         _exit_task_error(exc, as_json=True)
+
+
+agent_app = typer.Typer(
+    no_args_is_help=True,
+    help="Inspect available model/coding-agent adapters and run local-first routing.",
+)
+workflow_app = typer.Typer(
+    no_args_is_help=True,
+    help="Manage persistent external reasoning workflows (UNDERSTAND -> LEARN).",
+)
+app.add_typer(agent_app, name="agent")
+app.add_typer(workflow_app, name="workflow")
+
+
+@agent_app.command("list")
+def agent_list(
+    ctx: typer.Context,
+    project: Annotated[
+        str | None, typer.Option("--project", help="Optional project slug or ID.")
+    ] = None,
+    allow_remote: Annotated[
+        bool, typer.Option("--allow-remote", help="Include opted-in remote adapters in probing.")
+    ] = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+) -> None:
+    """List local, CLI coding-agent, manual handoff, and opt-in remote adapters."""
+    svc = _services(ctx)
+    target = _effective_project_arg(ctx, project)
+    repo_root: Path | None = None
+    if target:
+        repo_root = Path(svc.registry.resolve_project(target).root_path)
+    adapters = build_default_adapters(repo_root=repo_root, allow_remote=allow_remote)
+    probes = [a.probe() for a in adapters]
+    if as_json:
+        _emit_json({"adapters": [p.model_dump() for p in probes]})
+        return
+    table = Table(title="Agent_Orch Model & Coding-Agent Adapters")
+    table.add_column("ID")
+    table.add_column("Kind")
+    table.add_column("Privacy")
+    table.add_column("Tier")
+    table.add_column("Status")
+    table.add_column("Details")
+    for p in probes:
+        c = p.capabilities
+        detail = p.endpoint_or_command or p.reason or ""
+        table.add_row(c.adapter_id, c.adapter_kind, c.privacy_tier, c.coding_tier, p.status, detail)
+    console.print(table)
+
+
+@agent_app.command("route")
+def agent_route(
+    ctx: typer.Context,
+    project: Annotated[
+        str | None, typer.Option("--project", help="Optional project slug or ID.")
+    ] = None,
+    allow_remote: Annotated[
+        bool, typer.Option("--allow-remote", help="Explicitly opt into remote APIs.")
+    ] = False,
+    min_context: Annotated[int, typer.Option("--min-context", min=512)] = 2048,
+    tier: Annotated[str, typer.Option("--tier", help="small | medium | strong.")] = "small",
+    tools: Annotated[bool, typer.Option("--tools", help="Require native tool support.")] = False,
+    structured: Annotated[
+        bool, typer.Option("--structured", help="Require structured JSON output.")
+    ] = False,
+    prefer: Annotated[
+        str | None, typer.Option("--prefer", help="Preferred adapter ID if eligible.")
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+) -> None:
+    """Select an appropriate adapter honoring privacy, cost, and capability constraints."""
+    if tier not in {"small", "medium", "strong"}:
+        raise typer.BadParameter("Choose --tier small, medium, or strong")
+    svc = _services(ctx)
+    target = _effective_project_arg(ctx, project)
+    repo_root = Path(svc.registry.resolve_project(target).root_path) if target else None
+    policy = RoutingPolicy(
+        local_only=not allow_remote,
+        allow_remote=allow_remote,
+        min_context_window=min_context,
+        require_tools=tools,
+        require_structured_output=structured,
+        min_coding_tier=cast(CodingTier, tier),
+        max_cost_per_1k_usd=0.0 if not allow_remote else None,
+        preferred_adapter_id=prefer,
+    )
+    router = ModelRouter(build_default_adapters(repo_root=repo_root, allow_remote=allow_remote))
+    decision = router.select(policy)
+    if as_json:
+        _emit_json(decision.model_dump())
+    else:
+        console.print(decision.rationale)
+        for aid, reason in sorted(decision.rejected_reasons.items()):
+            console.print(f"- rejected `{aid}`: {reason}")
+
+
+@workflow_app.command("start")
+def workflow_start(
+    ctx: typer.Context,
+    objective: str,
+    project: Annotated[
+        str | None, typer.Option("--project", help="Target project slug or ID.")
+    ] = None,
+    task_id: Annotated[
+        str | None, typer.Option("--task", help="Optional existing task ID to associate.")
+    ] = None,
+    high_impact: Annotated[
+        bool,
+        typer.Option("--high-impact", help="Require explicit human approval before IMPLEMENT."),
+    ] = False,
+    max_retries: Annotated[int, typer.Option("--max-retries", min=0, max=10)] = 2,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+) -> None:
+    """Start a persistent external reasoning workflow in UNDERSTAND phase."""
+    svc = _services(ctx)
+    try:
+        proj = svc.registry.resolve_project(_effective_project_arg(ctx, project))
+        run = svc.reasoning.start(
+            proj,
+            objective,
+            task_id=task_id,
+            high_impact=high_impact,
+            max_retries=max_retries,
+        )
+    except Exception as exc:
+        _exit_task_error(exc, as_json=as_json)
+        return
+    if as_json:
+        _emit_json(run.model_dump())
+    else:
+        console.print(f"Workflow {run.run_id} started in phase={run.phase.value} ({run.status})")
+
+
+@workflow_app.command("list")
+def workflow_list(
+    ctx: typer.Context,
+    project: Annotated[
+        str | None, typer.Option("--project", help="Target project slug or ID.")
+    ] = None,
+    limit: Annotated[int, typer.Option("--limit", min=1, max=100)] = 20,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+) -> None:
+    """List persisted reasoning runs scoped to the active project checkout."""
+    svc = _services(ctx)
+    try:
+        proj = svc.registry.resolve_project(_effective_project_arg(ctx, project))
+        runs = svc.reasoning.list_runs(proj, limit=limit)
+    except Exception as exc:
+        _exit_task_error(exc, as_json=as_json)
+        return
+    if as_json:
+        _emit_json({"runs": [r.model_dump() for r in runs]})
+    else:
+        for r in runs:
+            console.print(f"{r.run_id} [{r.phase.value}/{r.status}] {r.objective}")
+
+
+@workflow_app.command("status")
+def workflow_status(
+    ctx: typer.Context,
+    run_id: str,
+    project: Annotated[
+        str | None, typer.Option("--project", help="Target project slug or ID.")
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+) -> None:
+    """Inspect current state, hypotheses, failures, and phase history for a run."""
+    svc = _services(ctx)
+    try:
+        proj = svc.registry.resolve_project(_effective_project_arg(ctx, project))
+        run = svc.reasoning.get_run(proj, run_id)
+    except Exception as exc:
+        _exit_task_error(exc, as_json=as_json)
+        return
+    if as_json:
+        _emit_json(run.model_dump())
+    else:
+        console.print(
+            f"Run {run.run_id}: phase={run.phase.value} status={run.status} "
+            f"retries={run.retry_count}/{run.max_retries} adapter={run.current_adapter_id}"
+        )
+
+
+@workflow_app.command("approve")
+def workflow_approve(
+    ctx: typer.Context,
+    run_id: str,
+    actor: Annotated[str, typer.Option("--actor", help="Approver identifier.")],
+    reason: Annotated[
+        str, typer.Option("--reason", help="Explicit approval or rejection rationale.")
+    ],
+    reject: Annotated[
+        bool, typer.Option("--reject", help="Deny approval instead of granting.")
+    ] = False,
+    project: Annotated[
+        str | None, typer.Option("--project", help="Target project slug or ID.")
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+) -> None:
+    """Record explicit human approval or rejection for a high-impact reasoning run."""
+    svc = _services(ctx)
+    try:
+        proj = svc.registry.resolve_project(_effective_project_arg(ctx, project))
+        run = svc.reasoning.approve(
+            proj, run_id, approved=not reject, actor=actor, reason=reason
+        )
+    except (WorkflowError, ValueError, KeyError, ProjectMismatchError) as exc:
+        _exit_task_error(exc, as_json=as_json)
+        return
+    if as_json:
+        _emit_json(run.model_dump())
+    else:
+        console.print(f"Run {run.run_id} approval recorded: status={run.status}")
 
 
 def main() -> None:
