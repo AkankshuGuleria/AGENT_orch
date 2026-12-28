@@ -11,6 +11,7 @@ from typing import Literal
 
 from agent_orch.context.pagerank import PageRankResult, compute_personalized_pagerank
 from agent_orch.context.tokenizer import CharsDiv4Estimator, TokenCounter, resolve_token_counter
+from agent_orch.context.vector_index import LocalVectorResult, compute_local_vector_scores
 from agent_orch.indexing.discovery import compute_state_fingerprint, discover_repository_files
 from agent_orch.indexing.pipeline import IndexingPipeline
 from agent_orch.memory import Memory, MemoryStore
@@ -19,6 +20,8 @@ from agent_orch.models import (
     ContextExcerpt,
     ContextPackage,
     ContextValidity,
+    DrillDownKind,
+    DrillDownResult,
     EdgeRecord,
     EvidenceRef,
     ExpandResult,
@@ -46,6 +49,7 @@ RankingMode = Literal[
     "m1_baseline",
     "enhanced_no_pagerank",
     "enhanced_pagerank",
+    "enhanced_vector",
 ]
 CountTarget = Literal["serialized_markdown", "serialized_json"]
 
@@ -54,6 +58,7 @@ VALID_RANKING_MODES: tuple[RankingMode, ...] = (
     "m1_baseline",
     "enhanced_no_pagerank",
     "enhanced_pagerank",
+    "enhanced_vector",
 )
 
 
@@ -352,6 +357,7 @@ class ContextCompiler:
         use_cartograph: bool = True,
         use_treesitter: bool = True,
         save_snapshot: bool = True,
+        force_vector_unavailable: bool = False,
     ) -> tuple[ContextPackage, str]:
         if ranking_mode not in VALID_RANKING_MODES:
             raise ValueError(f"Unsupported ranking_mode '{ranking_mode}'")
@@ -507,7 +513,7 @@ class ContextCompiler:
                             bump(edge.source_file, w, f"edge:{edge.kind}")
                         if edge.target_file:
                             bump(edge.target_file, w, f"edge:{edge.kind}")
-                    elif ranking_mode == "enhanced_no_pagerank":
+                    elif ranking_mode in {"enhanced_no_pagerank", "enhanced_vector"}:
                         high_val = {
                             "http-call",
                             "orm-access",
@@ -529,6 +535,21 @@ class ContextCompiler:
                     reason = pr_result.top_reasons.get(rp, "pagerank")
                     # Add bounded PageRank boost while preserving strong direct matches
                     bump(rp, pr_score * 5.0, reason)
+
+        vec_result: LocalVectorResult | None = None
+        if ranking_mode == "enhanced_vector":
+            syms_tmp: dict[str, list[SymbolRecord]] = {}
+            for sym in all_symbols:
+                syms_tmp.setdefault(sym.rel_path, []).append(sym)
+            vec_result = compute_local_vector_scores(
+                task,
+                contents,
+                syms_tmp,
+                min_similarity=0.14,
+                force_unavailable=force_vector_unavailable,
+            )
+            for rp, v_score in vec_result.scores.items():
+                bump(rp, v_score * 4.5, f"local-vector:{v_score:.2f}")
 
         # Pair related tests
         if ranking_mode != "lexical_only":
@@ -555,7 +576,7 @@ class ContextCompiler:
         # Integrate active checkout memories into enhanced retrieval without overriding repo state
         matched_memory_notes: list[str] = []
         memory_conflict_warnings: list[str] = []
-        if ranking_mode in {"enhanced_no_pagerank", "enhanced_pagerank"}:
+        if ranking_mode in {"enhanced_no_pagerank", "enhanced_pagerank", "enhanced_vector"}:
             discovered_map = {f.rel_path: f for f in discovered}
             try:
                 all_memories: list[Memory] = MemoryStore(self.repo.db).recall_with_inventory(
@@ -776,6 +797,14 @@ class ContextCompiler:
         ranking_exp: list[str] = []
         if explain:
             ranking_exp.append(f"ranking_mode={ranking_mode}; query_terms={terms}")
+            if vec_result:
+                if not vec_result.available:
+                    ranking_exp.append(f"local_vector_unavailable={vec_result.fallback_reason}")
+                else:
+                    ranking_exp.append(
+                        f"local_vector: backend={vec_result.backend}, "
+                        f"dims={vec_result.dimensions}, matches={len(vec_result.scores)}"
+                    )
             if pr_result:
                 if pr_result.fallback_reason:
                     ranking_exp.append(f"pagerank_fallback={pr_result.fallback_reason}")
@@ -1307,6 +1336,348 @@ class ContextCompiler:
             content=content,
             symbols=syms,
         )
+
+    def drill_down(
+        self,
+        package: ContextPackage,
+        project: ProjectRecord,
+        *,
+        kind: DrillDownKind,
+        target: str,
+        token_budget: int = 1024,
+        tokenizer_spec: str = "auto",
+    ) -> DrillDownResult:
+        """Progressive M2.4 drill-down anchored to a verified project snapshot."""
+        if package.project_id != project.project_id or (
+            package.worktree_id
+            and project.worktree_id
+            and package.worktree_id != project.worktree_id
+        ):
+            raise ProjectMismatchError(
+                f"Context package belongs to project {package.project_id} "
+                f"(worktree {package.worktree_id}), not {project.project_id} "
+                f"(worktree {project.worktree_id})."
+            )
+        clean_target = target.strip()
+        if not clean_target:
+            raise ValueError("Drill-down target must not be empty.")
+        if kind not in {"symbol", "neighbors", "outline", "query"}:
+            raise ValueError(f"Unsupported drill-down kind: {kind}")
+        if token_budget < 128:
+            raise BudgetTooSmallError(
+                effective_budget=token_budget,
+                required_tokens=128,
+                tokenizer_id=tokenizer_spec,
+                token_count_exact=False,
+                message=f"Drill-down token budget ({token_budget}) must be >= 128.",
+            )
+
+        root = Path(project.root_path)
+        discovered = discover_repository_files(root).files
+        allowed_map = {f.rel_path: f for f in discovered}
+        indexed_hashes = self.repo.get_file_hashes(project.project_id)
+        if {rp: f.sha256 for rp, f in allowed_map.items()} != indexed_hashes:
+            raise StaleReferenceError("Repository changed since indexing. Refresh the index.")
+
+        if kind in {"outline", "neighbors"} and ("/" in clean_target or "." in clean_target):
+            norm_path = clean_target.replace("\\", "/").lstrip("/")
+            secret, reason = is_secret_path(norm_path)
+            if secret:
+                raise SecurityBoundaryError(f"Refused secret path ({reason}): {norm_path}")
+            if (
+                norm_path in package.referenced_files
+                and (
+                    norm_path not in allowed_map
+                    or allowed_map[norm_path].sha256 != package.referenced_files[norm_path]
+                )
+            ):
+                    raise StaleReferenceError(
+                        f"File '{norm_path}' changed since context package creation."
+                    )
+            if kind == "outline" and norm_path not in allowed_map:
+                raise SecurityBoundaryError(
+                    f"Target '{norm_path}' is outside current authorized project files."
+                )
+
+        counter = resolve_token_counter(tokenizer_spec)
+        all_symbols = self.repo.list_symbols(project.project_id, limit=2000)
+        all_edges = self.repo.list_edges(project.project_id, limit=2000)
+        already_excerpted = {ex.rel_path for ex in package.excerpts}
+
+        matched_symbols: list[SymbolRecord] = []
+        matched_edges: list[EdgeRecord] = []
+        candidate_windows: list[tuple[str, int, int, str, ConfidenceKind, str, str | None]] = []
+        notes: list[str] = []
+
+        if kind == "symbol":
+            low_t = clean_target.lower()
+            exact = [
+                s
+                for s in all_symbols
+                if s.name == clean_target or s.qualified_name == clean_target
+            ]
+            partial = [
+                s
+                for s in all_symbols
+                if s not in exact
+                and (
+                    low_t in s.name.lower()
+                    or low_t in (s.qualified_name or "").lower()
+                )
+            ]
+            matched_symbols = (exact + partial)[:12]
+            sym_names = {s.name for s in matched_symbols} | {clean_target}
+            matched_edges = [
+                e for e in all_edges if e.source_symbol in sym_names or e.target_symbol in sym_names
+            ][:12]
+            for sym in matched_symbols:
+                if sym.rel_path in allowed_map:
+                    candidate_windows.append(
+                        (
+                            sym.rel_path,
+                            max(1, sym.line_start - 2),
+                            max(sym.line_end + 8, sym.line_start + 12),
+                            f"symbol:{sym.name}",
+                            sym.confidence_kind,
+                            sym.provenance,
+                            sym.name,
+                        )
+                    )
+            if not matched_symbols:
+                notes.append(f"No indexed symbol matched '{clean_target}'.")
+
+        elif kind == "neighbors":
+            norm_path = clean_target.replace("\\", "/").lstrip("/")
+            is_file_target = norm_path in allowed_map
+            sym_matches = {s.name for s in all_symbols if s.name.lower() == clean_target.lower()}
+            matched_edges = [
+                e
+                for e in all_edges
+                if (is_file_target and (e.source_file == norm_path or e.target_file == norm_path))
+                or e.source_symbol == clean_target
+                or e.target_symbol == clean_target
+                or e.source_symbol in sym_matches
+                or e.target_symbol in sym_matches
+            ][:16]
+            seen_neighbor_files: set[str] = set()
+            for edge in matched_edges:
+                for n_path in (edge.target_file, edge.source_file):
+                    if not n_path or n_path not in allowed_map:
+                        continue
+                    if is_file_target and n_path == norm_path:
+                        continue
+                    if n_path in seen_neighbor_files:
+                        continue
+                    seen_neighbor_files.add(n_path)
+                    line_anchor = edge.line or 1
+                    candidate_windows.append(
+                        (
+                            n_path,
+                            max(1, line_anchor - 4),
+                            line_anchor + 14,
+                            f"neighbor:{edge.kind}",
+                            edge.confidence_kind,
+                            edge.provenance,
+                            (
+                                edge.target_symbol
+                                if n_path == edge.target_file
+                                else edge.source_symbol
+                            ),
+                        )
+                    )
+            matched_symbols = [
+                s
+                for s in all_symbols
+                if s.rel_path in seen_neighbor_files or s.name in sym_matches
+            ][:12]
+            if not candidate_windows:
+                notes.append(f"No verified neighbor edges found for '{clean_target}'.")
+
+        elif kind == "outline":
+            norm_path = clean_target.replace("\\", "/").lstrip("/")
+            matched_symbols = [s for s in all_symbols if s.rel_path == norm_path][:40]
+            matched_edges = [
+                e for e in all_edges if e.source_file == norm_path or e.target_file == norm_path
+            ][:16]
+            candidate_windows.append(
+                (
+                    norm_path,
+                    1,
+                    min(len(allowed_map[norm_path].content.splitlines()), 30),
+                    "file-outline",
+                    ConfidenceKind.VERIFIED if matched_symbols else ConfidenceKind.HEURISTIC,
+                    matched_symbols[0].provenance if matched_symbols else "discovery",
+                    matched_symbols[0].name if matched_symbols else None,
+                )
+            )
+
+        else:  # kind == "query"
+            q_terms = extract_query_terms(clean_target)
+            fts_hits = self.repo.search_fts(project.project_id, clean_target, limit=15)
+            sym_hits = self.repo.search_symbols(project.project_id, clean_target, limit=15)
+            q_scores: dict[str, float] = {}
+            q_reasons: dict[str, str] = {}
+            for hit in sym_hits:
+                q_scores[hit.rel_path] = q_scores.get(hit.rel_path, 0.0) + hit.score * 2.2
+                q_reasons.setdefault(hit.rel_path, f"symbol:{hit.symbol_name}")
+                for sym in all_symbols:
+                    if sym.rel_path == hit.rel_path and sym.name == hit.symbol_name:
+                        matched_symbols.append(sym)
+                        break
+            for hit in fts_hits:
+                q_scores[hit.rel_path] = q_scores.get(hit.rel_path, 0.0) + hit.score * 1.4
+                q_reasons.setdefault(hit.rel_path, "fts5-match")
+            for rp in allowed_map:
+                if any(t in rp.lower() for t in q_terms):
+                    q_scores[rp] = q_scores.get(rp, 0.0) + 2.5
+                    q_reasons.setdefault(rp, "path-match")
+            ordered = sorted(
+                q_scores.items(),
+                key=lambda kv: (1 if kv[0] in already_excerpted else 0, -kv[1], kv[0]),
+            )
+            for rp, _sc in ordered[:8]:
+                if rp not in allowed_map:
+                    continue
+                raw_lines = allowed_map[rp].content.splitlines()
+                hit_l = 1
+                for idx, line in enumerate(raw_lines, start=1):
+                    if any(t in line.lower() for t in q_terms):
+                        hit_l = idx
+                        break
+                candidate_windows.append(
+                    (
+                        rp,
+                        max(1, hit_l - 3),
+                        min(len(raw_lines), hit_l + 15),
+                        q_reasons.get(rp, "query-match"),
+                        ConfidenceKind.HEURISTIC,
+                        "progressive-query",
+                        None,
+                    )
+                )
+            matched_symbols = matched_symbols[:12]
+            if not candidate_windows:
+                notes.append(f"No matches found for follow-up query '{clean_target}'.")
+
+        # Pack bounded evidence refs and redacted excerpts inside token_budget
+        refs: list[EvidenceRef] = []
+        excerpts: list[ContextExcerpt] = []
+        seen_ev: set[str] = set()
+        truncated = False
+        pad_lines = 18 if token_budget <= 1024 else 28
+
+        for rp, w_start, w_end, reason_str, conf_kind, prov, sym_name in candidate_windows:
+            f_obj = allowed_map.get(rp)
+            if f_obj is None:
+                continue
+            raw_lines = f_obj.content.splitlines()
+            if not raw_lines:
+                continue
+            s_line, e_line, excerpt_text = _build_line_window(
+                raw_lines, w_start, w_end, context_pad=2, max_lines=pad_lines
+            )
+            ev_id = make_evidence_id(project.project_id, rp, s_line, e_line, f_obj.sha256)
+            if ev_id in seen_ev:
+                continue
+            seen_ev.add(ev_id)
+            ev_ref = EvidenceRef(
+                evidence_id=ev_id,
+                rel_path=rp,
+                line_start=s_line,
+                line_end=e_line,
+                kind="drilldown",
+                symbol_name=sym_name,
+                sha256=f_obj.sha256,
+                reason=reason_str,
+                confidence_kind=conf_kind,
+                provenance=prov,
+                estimated_tokens=counter.count(excerpt_text) + 20,
+            )
+            ex = ContextExcerpt(
+                evidence_id=ev_id,
+                rel_path=rp,
+                line_start=s_line,
+                line_end=e_line,
+                reason=reason_str,
+                confidence_kind=conf_kind,
+                provenance=prov,
+                sha256=f_obj.sha256,
+                content=excerpt_text,
+            )
+            trial_res = DrillDownResult(
+                package_id=package.package_id,
+                project_id=project.project_id,
+                worktree_id=project.worktree_id,
+                kind=kind,
+                target=clean_target,
+                tokenizer_id=counter.tokenizer_id,
+                token_count_exact=counter.is_exact,
+                tokens_used=0,
+                token_budget=token_budget,
+                truncated=truncated,
+                symbols=matched_symbols,
+                edges=matched_edges,
+                evidence_refs=[*refs, ev_ref],
+                excerpts=[*excerpts, ex],
+                notes=notes,
+            )
+            if counter.count(trial_res.model_dump_json()) <= token_budget:
+                refs.append(ev_ref)
+                excerpts.append(ex)
+            else:
+                refs.append(ev_ref)
+                truncated = True
+
+        res = DrillDownResult(
+            package_id=package.package_id,
+            project_id=project.project_id,
+            worktree_id=project.worktree_id,
+            kind=kind,
+            target=clean_target,
+            tokenizer_id=counter.tokenizer_id,
+            token_count_exact=counter.is_exact,
+            tokens_used=0,
+            token_budget=token_budget,
+            truncated=truncated,
+            symbols=matched_symbols,
+            edges=matched_edges,
+            evidence_refs=refs,
+            excerpts=excerpts,
+            notes=notes,
+        )
+        # Ensure serialized JSON strictly fits within token_budget
+        for _ in range(32):
+            used = counter.count(res.model_dump_json())
+            if used <= token_budget:
+                break
+            truncated = True
+            if res.excerpts:
+                res = res.model_copy(update={"excerpts": res.excerpts[:-1], "truncated": True})
+            elif res.edges:
+                res = res.model_copy(update={"edges": res.edges[:-1], "truncated": True})
+            elif len(res.symbols) > 3:
+                res = res.model_copy(update={"symbols": res.symbols[:-1], "truncated": True})
+            elif len(res.evidence_refs) > 2:
+                res = res.model_copy(
+                    update={"evidence_refs": res.evidence_refs[:-1], "truncated": True}
+                )
+            elif res.symbols:
+                res = res.model_copy(update={"symbols": res.symbols[:-1], "truncated": True})
+            else:
+                break
+
+        used_final = counter.count(res.model_dump_json())
+        if used_final > token_budget:
+            raise BudgetTooSmallError(
+                effective_budget=token_budget,
+                required_tokens=used_final,
+                tokenizer_id=counter.tokenizer_id,
+                token_count_exact=counter.is_exact,
+                message=(
+                    f"Drill-down result ({used_final} tokens) exceeds budget {token_budget}."
+                ),
+            )
+        return res.model_copy(update={"tokens_used": used_final, "truncated": truncated})
 
     def verify_package(self, package: ContextPackage, project: ProjectRecord) -> ContextValidity:
         """Verify project match, live repo hashes, and whether changes intersect cited evidence."""

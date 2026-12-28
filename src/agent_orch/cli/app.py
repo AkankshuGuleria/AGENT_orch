@@ -23,11 +23,13 @@ from agent_orch.context.compiler import (
     StaleReferenceError,
 )
 from agent_orch.context.tokenizer import resolve_token_counter
+from agent_orch.context.vector_index import probe_vector_capability
 from agent_orch.indexing.discovery import compute_state_fingerprint, discover_repository_files
 from agent_orch.indexing.pipeline import IndexingPipeline
 from agent_orch.indexing.treesitter_provider import TreeSitterProvider
 from agent_orch.memory import Layer, MemoryStore, Procedure
 from agent_orch.models import (
+    DrillDownKind,
     OwnershipConflictError,
     StaleVersionError,
     TaskConflictError,
@@ -497,7 +499,10 @@ def cmd_context(
         str,
         typer.Option(
             "--rank-mode",
-            help="lexical_only | m1_baseline | enhanced_no_pagerank | enhanced_pagerank.",
+            help=(
+                "lexical_only | m1_baseline | enhanced_no_pagerank | "
+                "enhanced_pagerank | enhanced_vector."
+            ),
         ),
     ] = "enhanced_no_pagerank",
     explain: Annotated[
@@ -690,6 +695,84 @@ def cmd_context_expand(
         console.print(expanded.content)
 
 
+@app.command("context-drill")
+def cmd_context_drill(
+    ctx: typer.Context,
+    brief_or_snapshot: Annotated[
+        str, typer.Argument(help="Exported brief JSON file path or snapshot ID.")
+    ],
+    kind: Annotated[
+        str, typer.Option("--kind", help="symbol | neighbors | outline | query.")
+    ],
+    target: Annotated[
+        str, typer.Option("--target", help="Symbol name, relative path, or follow-up query.")
+    ],
+    project: Annotated[
+        str | None, typer.Option("--project", help="Target project slug or ID.")
+    ] = None,
+    budget: Annotated[int, typer.Option("--budget", help="Token budget for drill-down.")] = 1024,
+    tokenizer: Annotated[
+        str, typer.Option("--tokenizer", help="auto | chars_div_4 | hf-local | <path>.")
+    ] = "auto",
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+) -> None:
+    """Progressive M2.4 drill-down query anchored to a verified context package."""
+    svc = _services(ctx)
+    explicit_project = _effective_project_arg(ctx, project)
+    if kind not in {"symbol", "neighbors", "outline", "query"}:
+        typer.secho(f"Invalid --kind '{kind}'", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=3)
+    try:
+        pkg = svc.compiler.load_package(brief_or_snapshot)
+        proj = svc.registry.resolve_project(explicit_project or pkg.project_id)
+        drill = svc.compiler.drill_down(
+            pkg,
+            proj,
+            kind=cast(DrillDownKind, kind),
+            target=target,
+            token_budget=budget,
+            tokenizer_spec=tokenizer,
+        )
+    except BudgetTooSmallError as exc:
+        if as_json:
+            _emit_json({"error": "budget-too-small", "message": str(exc)})
+        else:
+            typer.secho(f"Error: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=2) from exc
+    except (ProjectMismatchError, SecurityBoundaryError) as exc:
+        if as_json:
+            _emit_json({"error": "security-or-project-mismatch", "message": str(exc)})
+        else:
+            typer.secho(f"Refused: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=6) from exc
+    except StaleReferenceError as exc:
+        if as_json:
+            _emit_json({"error": "stale-reference", "message": str(exc)})
+        else:
+            typer.secho(f"Stale: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=7) from exc
+    except KeyError as exc:
+        typer.secho(f"Error: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=5) from exc
+    except (ValueError, FileNotFoundError) as exc:
+        typer.secho(f"Error: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=3) from exc
+
+    if as_json:
+        _emit_json(drill.model_dump())
+    else:
+        tok_mode = "exact" if drill.token_count_exact else "estimate"
+        console.print(
+            f"[bold]drill:{drill.kind}[/bold] '{drill.target}' "
+            f"({drill.tokens_used}/{drill.token_budget} tokens, {drill.tokenizer_id}, {tok_mode})"
+        )
+        for ex in drill.excerpts:
+            console.print(f"[{ex.evidence_id}] {ex.rel_path}:{ex.line_start}-{ex.line_end}")
+            console.print(ex.content)
+        for note in drill.notes:
+            console.print(f"Note: {note}")
+
+
 @app.command("status")
 def cmd_status(
     ctx: typer.Context,
@@ -748,6 +831,7 @@ def cmd_doctor(
     svc = _services(ctx)
     cartograph_cap = svc.cartograph.probe_capabilities()
     ts_cap = svc.treesitter.probe_capabilities()
+    vec_cap = probe_vector_capability()
     tok = resolve_token_counter("auto")
     git_bin = shutil.which("git")
     payload = {
@@ -759,6 +843,7 @@ def cmd_doctor(
         "git_path": git_bin,
         "cartograph": cartograph_cap.model_dump(),
         "tree_sitter": ts_cap.model_dump(),
+        "local_vector": vec_cap.model_dump(),
         "local_tokenizer": {
             "tokenizer_id": tok.tokenizer_id,
             "exact": tok.is_exact,
@@ -790,6 +875,12 @@ def cmd_doctor(
             )
         else:
             console.print(f"Tree-sitter: unavailable ({ts_cap.reason})")
+        if vec_cap.status == ToolAvailability.AVAILABLE:
+            console.print(
+                f"Local vector: {vec_cap.backend} (dims={vec_cap.dimensions})"
+            )
+        else:
+            console.print(f"Local vector: unavailable ({vec_cap.reason})")
         console.print(f"Tokenizer: {tok.tokenizer_id} (exact={tok.is_exact})")
 
 

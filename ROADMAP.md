@@ -55,9 +55,9 @@ Each milestone is broken into numbered engineering tasks with explicit dependenc
 - M2B.0 verified Qwen2.5-Coder-1.5B-Instruct (`Q4_K_M`, `llama-server`) before and after the verification-freshness fix (`stale-unrelated` vs `stale-uncommitted-drift`). Separating unrelated drift reduced held-out Arm C `2048` `critical_error_trials` from `4/10` to `1/10` on both `schema` and `guide` prompts and doubled `evidence_status_correct` (`2/10` -> `4/10`).
 - M2.1 and M2.2 implement seven persistent checkout layers, evidence binding (`file_sha256`, `git_head`), deduplication, read-time drift detection, TTL session expiry (`expires_at`, Schema v6 / `memory add --ttl`), single-topic & cross-topic semantic contradiction detection, and ranked retrieval integration in `ContextCompiler`.
 - M2.3 supports approved catalog procedures with independent destination evidence (`memory share`). No free-form sharing.
-- M2.4: Progressive retrieval protocol (`context-expand` + follow-up drill-down queries) — initial 3-level expansion operational; multi-step adaptive drill-down open.
-- M2.5: Optional local vector embedding retrieval benchmarked against FTS5+graph baseline.
-- M2.6: Reproducible Context Retrieval Benchmark (precision, recall, irrelevant token ratio, token savings).
+- M2.4 (Completed): Progressive retrieval protocol — `ContextCompiler.drill_down`, CLI `context-drill` (`symbol`, `neighbors`, `outline`, `query`), and read-only MCP `drill_down` anchored to verified snapshots (`exit 6` mismatch/secret, `exit 7` stale, `exit 2` budget).
+- M2.5 (Completed): Optional offline local vector similarity retrieval (`src/agent_orch/context/vector_index.py`, `--rank-mode enhanced_vector` via `sklearn` TF-IDF+LSA when installed) benchmarked cleanly against FTS5+graph (`enhanced_no_pagerank` remains default; `enhanced_vector` matches `8/8` held-out complete evidence with `0/2` unknown false positives).
+- M2.6 (Completed): Reproducible Context Retrieval Benchmark (`benchmarks/run_m2_retrieval_eval.py`, `benchmarks/results/m2_retrieval_eval.json`) measuring recall@5, precision@5, irrelevant token ratio (`0.1281` `lexical_only` -> `0.0000` enhanced), and token savings (`64.39%` at `2048` on 150-file scale repository).
 
 ---
 

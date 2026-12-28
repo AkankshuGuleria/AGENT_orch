@@ -280,3 +280,226 @@ def test_context_refuses_stale_index_and_ignored_inspection(
         ContextCompiler(store, pipeline).compile(
             project, "run", auto_index=False, tokenizer_spec="estimate"
         )
+
+
+def test_m24_progressive_drilldown_protocols_and_security(
+    workspace_home: Path, tmp_path: Path
+) -> None:
+    """Verify symbol, neighbors, outline, query drill-down plus mismatch/secret/stale refusals."""
+    webapp = build_webapp_fullstack_fixture(tmp_path / "repos")
+    godot = build_godot_repair_fixture(tmp_path / "repos")
+    (webapp / ".env.local").write_text("SECRET_KEY=top-secret\n", encoding="utf-8")
+
+    store = WorkspaceRepository(Database(workspace_home / "workspace.db"))
+    registry = ProjectRegistry(store)
+    pipeline = IndexingPipeline(
+        store, CartographAdapter(executable="__none__"), TreeSitterProvider()
+    )
+    compiler = ContextCompiler(store, pipeline)
+
+    proj_web = registry.add_project(webapp, name="web")
+    proj_godot = registry.add_project(godot, name="godot")
+    pipeline.index_project(proj_web, use_cartograph=False, use_treesitter=True)
+    pipeline.index_project(proj_godot, use_cartograph=False, use_treesitter=True)
+    proj_web = registry.resolve_project(proj_web.project_id)
+    proj_godot = registry.resolve_project(proj_godot.project_id)
+
+    pkg, _ = compiler.compile(
+        proj_web,
+        "Inspect submitCheckoutOrder and order creation",
+        token_budget=2048,
+        tokenizer_spec="estimate",
+        use_cartograph=False,
+    )
+    assert pkg.estimated_tokens <= 2048
+
+    sym_res = compiler.drill_down(
+        pkg,
+        proj_web,
+        kind="symbol",
+        target="persist_checkout_order",
+        token_budget=1024,
+        tokenizer_spec="estimate",
+    )
+    assert sym_res.tokens_used <= 1024
+    assert any(s.name == "persist_checkout_order" for s in sym_res.symbols)
+    assert any("persist_checkout_order" in ex.content for ex in sym_res.excerpts)
+    assert sym_res.evidence_refs
+
+    nbr_res = compiler.drill_down(
+        pkg,
+        proj_web,
+        kind="neighbors",
+        target="src/client/ordersApi.ts",
+        token_budget=1024,
+        tokenizer_spec="estimate",
+    )
+    assert nbr_res.tokens_used <= 1024
+    assert nbr_res.edges or nbr_res.notes
+
+    out_res = compiler.drill_down(
+        pkg,
+        proj_web,
+        kind="outline",
+        target="api/routes/orders.py",
+        token_budget=1024,
+        tokenizer_spec="estimate",
+    )
+    assert out_res.tokens_used <= 1024
+    assert any(s.rel_path == "api/routes/orders.py" for s in out_res.symbols)
+
+    qry_res = compiler.drill_down(
+        pkg,
+        proj_web,
+        kind="query",
+        target="OrderLedger order_ledger",
+        token_budget=1024,
+        tokenizer_spec="estimate",
+    )
+    assert qry_res.tokens_used <= 1024
+    assert qry_res.evidence_refs
+
+    # Cross-project mismatch and secret targets fail closed
+    with pytest.raises(ProjectMismatchError):
+        compiler.drill_down(
+            pkg,
+            proj_godot,
+            kind="symbol",
+            target="persist_checkout_order",
+            tokenizer_spec="estimate",
+        )
+    with pytest.raises(SecurityBoundaryError):
+        compiler.drill_down(
+            pkg, proj_web, kind="outline", target=".env.local", tokenizer_spec="estimate"
+        )
+
+    # CLI context-drill returns JSON (exit 0) and exit 7 once repo file drifts
+    brief_file = tmp_path / "web_brief.json"
+    brief_file.write_text(pkg.model_dump_json(), encoding="utf-8")
+    cli_ok = runner.invoke(
+        app,
+        [
+            "--home",
+            str(workspace_home),
+            "--project",
+            "web",
+            "context-drill",
+            str(brief_file),
+            "--kind",
+            "symbol",
+            "--target",
+            "persist_checkout_order",
+            "--budget",
+            "1024",
+            "--tokenizer",
+            "estimate",
+            "--json",
+        ],
+    )
+    assert cli_ok.exit_code == 0, cli_ok.output
+    parsed_drill = json.loads(cli_ok.stdout)
+    assert parsed_drill["kind"] == "symbol"
+    assert parsed_drill["tokens_used"] <= 1024
+
+    target_file = webapp / "api" / "routes" / "orders.py"
+    target_file.write_text(
+        target_file.read_text(encoding="utf-8") + "\n# drift\n", encoding="utf-8"
+    )
+    cli_stale = runner.invoke(
+        app,
+        [
+            "--home",
+            str(workspace_home),
+            "--project",
+            "web",
+            "context-drill",
+            str(brief_file),
+            "--kind",
+            "outline",
+            "--target",
+            "api/routes/orders.py",
+            "--json",
+        ],
+    )
+    assert cli_stale.exit_code == 7
+    assert json.loads(cli_stale.stdout)["error"] == "stale-reference"
+
+
+def test_m25_local_vector_retrieval_and_unavailable_fallback(
+    workspace_home: Path, tmp_path: Path
+) -> None:
+    """Verify offline local vector ranking mode and explicit unavailability reporting."""
+    from agent_orch.context.vector_index import compute_local_vector_scores, probe_vector_capability
+    from agent_orch.models import ToolAvailability
+
+    cap = probe_vector_capability()
+    assert cap.status == ToolAvailability.AVAILABLE
+    assert cap.backend.startswith("sklearn-tfidf-lsa:")
+
+    unavail_cap = probe_vector_capability(force_unavailable=True)
+    assert unavail_cap.status == ToolAvailability.UNAVAILABLE
+
+    unavail_res = compute_local_vector_scores(
+        "billing", {"a.py": "def billing(): pass"}, {}, force_unavailable=True
+    )
+    assert unavail_res.available is False
+    assert unavail_res.scores == {}
+
+    repo = tmp_path / "vec-repo"
+    (repo / "src").mkdir(parents=True)
+    (repo / "src" / "auth_session.py").write_text(
+        "def verify_bearer_jwt(token: str) -> dict:\n"
+        "    '''Validate JWT bearer session signature and expiration.'''\n"
+        "    return {'sub': token}\n",
+        encoding="utf-8",
+    )
+    (repo / "src" / "tax_calc.py").write_text(
+        "def calculate_vat(amount: float) -> float:\n"
+        "    return round(amount * 0.2, 2)\n",
+        encoding="utf-8",
+    )
+    (repo / "src" / "cache_store.py").write_text(
+        "def evict_lru(entries: list[str]) -> list[str]:\n"
+        "    return entries[-10:]\n",
+        encoding="utf-8",
+    )
+    (repo / "src" / "retry_queue.py").write_text(
+        "def backoff_delay(attempt: int) -> float:\n"
+        "    return min(30.0, 0.5 * (2 ** attempt))\n",
+        encoding="utf-8",
+    )
+
+    store = WorkspaceRepository(Database(workspace_home / "workspace.db"))
+    registry = ProjectRegistry(store)
+    pipeline = IndexingPipeline(
+        store, CartographAdapter(executable="__none__"), TreeSitterProvider()
+    )
+    compiler = ContextCompiler(store, pipeline)
+    proj = registry.add_project(repo, name="vec")
+    pipeline.index_project(proj, use_cartograph=False, use_treesitter=False)
+    proj = registry.resolve_project(proj.project_id)
+
+    pkg_vec, _ = compiler.compile(
+        proj,
+        "Inspect bearer JWT session validation and expiration",
+        token_budget=2048,
+        ranking_mode="enhanced_vector",
+        explain=True,
+        tokenizer_spec="estimate",
+        use_cartograph=False,
+    )
+    assert pkg_vec.ranking_mode == "enhanced_vector"
+    assert pkg_vec.ranked_files[0].rel_path == "src/auth_session.py"
+    assert any("local_vector:" in line for line in pkg_vec.ranking_explanation)
+
+    pkg_fb, _ = compiler.compile(
+        proj,
+        "Inspect bearer JWT session validation",
+        token_budget=2048,
+        ranking_mode="enhanced_vector",
+        explain=True,
+        tokenizer_spec="estimate",
+        use_cartograph=False,
+        force_vector_unavailable=True,
+    )
+    assert any("local_vector_unavailable=" in line for line in pkg_fb.ranking_explanation)

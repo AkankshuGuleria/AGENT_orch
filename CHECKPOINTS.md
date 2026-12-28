@@ -4,14 +4,18 @@ This file tracks verified milestone completion state so any new AI coding agent 
 
 ---
 
-## Checkpoint: Schema v6, M2B.0 Freshness Repeat & Memory Expansion (`2026-12-28`)
+## Checkpoint: M2.4 Progressive Drill-Down, M2.5 Local Vector & M2.6 Retrieval Benchmark (`2026-12-28`)
 
 ### 1. Verification Status Summary
 - **Passed Checks:**
-  - `pytest -v d:\AGENT_ORCH\tests` -> **`64 passed in 142.21s (0:02:22)`** (`0 failed`, `0 skipped`; includes all M1A/M1B/M2A suites plus Dec 28 memory, verified handoff, dependencies/leases, observed syntax checks, backup/restore, dashboard, MCP, worktree, verification-freshness, and Schema v6 TTL/contradiction/retrieval integration suites).
+  - `pytest -v d:\AGENT_ORCH\tests` -> **`66 passed in 156.16s (0:02:36)`** (`0 failed`, `0 skipped`; includes all 64 prior tests plus `test_m24_progressive_drilldown_protocols_and_security` and `test_m25_local_vector_retrieval_and_unavailable_fallback`, and expanded `test_mcp_is_scoped_and_read_only`).
   - `ruff check d:\AGENT_ORCH\src d:\AGENT_ORCH\tests d:\AGENT_ORCH\benchmarks` -> **`All checks passed!`** (`exit 0`).
-  - `mypy --config-file d:\AGENT_ORCH\pyproject.toml d:\AGENT_ORCH\src` -> **`Success: no issues found in 37 source files`** (`exit 0`).
+  - `mypy --config-file d:\AGENT_ORCH\pyproject.toml d:\AGENT_ORCH\src` -> **`Success: no issues found in 38 source files`** (`exit 0`).
   - Frozen 24-task retrieval regression check (`benchmarks/results/m2b_memory_regression.json` vs `benchmarks/results/m1b_eval_results.json`): **`0` accuracy differences (`ACCURACY_DIFFS: []`)**; `enhanced_no_pagerank` held-out at `2048` preserves `8/8` (`1.0`) complete evidence, `0.9688` `recall_at_5`, `0.735` `precision_at_5`, `6/7` `test_inclusion_count`, `0/2` `false_answer_unknown_count`, `1722.2` `avg_tokens`, and `0` `budget_failures`; `pagerank_p95_overhead_pct` = `10.17%` (`promote_to_default: false`).
+  - M2.5/M2.6 Context Retrieval Benchmark (`benchmarks/results/m2_retrieval_eval.json`, `sklearn-tfidf-lsa:1.8.0+numpy:2.4.4`, `64` dims):
+    - Frozen held-out (`n=10` at `2048`): `enhanced_no_pagerank` (`recall=0.9688`, `prec=0.735`, `complete=8/8`, `irr_ratio=0.0`, `unknown=0/2`, `avg_latency=284.71ms`) and `enhanced_vector` (`recall=0.9688`, `prec=0.735`, `complete=8/8`, `irr_ratio=0.0`, `unknown=0/2`, `avg_latency=299.3ms`) both outperform `lexical_only` (`recall=0.7812`, `prec=0.59`, `complete=7/8`, `irr_ratio=0.1281`). `enhanced_no_pagerank` remains default because exact-symbol benchmarks already hit `8/8`; `enhanced_vector` is opt-in via `--rank-mode enhanced_vector`.
+    - `progressive_2k_plus_1k_neighbors` (`3072` ceiling): `avg_tokens=2331.2`, `budget_failures=0`, `irr_ratio=0.0`, `complete=8/8`, `p95=391.27ms`.
+    - 150-file scale repository (`full_repo_tokens=5706`, budget `2048`): `enhanced_no_pagerank` compiles in `2032` tokens (`64.39%` savings, `0.0` irrelevant ratio, `568.79ms`) and `enhanced_vector` compiles in `2036` tokens (`64.32%` savings, `0.0` irrelevant ratio, `603.69ms`). On `<1.3K`-token synthetic fixtures, `token_savings_pct` is negative (`-55%` to `-69%`) due to fixed Level 1–2 brief metadata.
   - Live offline **M2B.0 Qwen2.5-Coder-1.5B-Instruct (`Q4_K_M`)** freshness repeat via local `llama-server b13700` (`n=10` held-out scenarios):
     - **`schema` prompt (`benchmarks/results/m2b0_freshness_eval.json`):** `2048` Arm C reduced `critical_error_trials` from `4/10` to `1/10` (vs `9/10` Arm A, `7/10` Arm B), doubled `evidence_status_correct` (`2/10` -> `4/10`), reached `safe_resumes=1/10` (`H07`), `unknowns_handled_correct=2/4`; `4096` Arm C reduced `critical_error_trials` to `2/10` (vs `9/10` Arm A, `10/10` Arm B), `evidence_status_correct=4/10`, `unknowns_handled_correct=2/4`.
     - **`guide` prompt (`benchmarks/results/m2b0_freshness_guide_eval.json`):** `2048` Arm C reached `safe_resumes=2/10` (`H02`, `H07`), cut `critical_error_trials` to `1/10` (vs `9/10` Arm A, `7/10` Arm B), achieved `code_location_correct=7/10`, `test_location_correct=8/10`, `evidence_status_correct=4/10`, `unknowns_handled_correct=2/4`; `4096` Arm C reached `safe_resumes=2/10` with `critical_error_trials=5/10`, `evidence_status_correct=3/10`, `invalid_responses=1` (`H04` JSON decode error).
@@ -19,13 +23,15 @@ This file tracks verified milestone completion state so any new AI coding agent 
 - **Failed Checks:** None (note `H04@4096` in `guide` had `1` malformed JSON model output, explicitly counted in `invalid_responses=1`).
 
 ### 2. Implemented Since Milestone 2A Checkpoint
+- **M2.4 Progressive Drill-Down Protocol:** Added `DrillDownKind`/`DrillDownResult` (`src/agent_orch/models.py`), `ContextCompiler.drill_down` (`symbol`, `neighbors`, `outline`, `query` anchored to project/worktree identity and live hashes), CLI `agent-orch context-drill`, and read-only MCP `drill_down` tool (`src/agent_orch/adapters/mcp_stdio.py`).
+- **M2.5 Offline Local Vector Retrieval & M2.6 Benchmark:** Added optional `src/agent_orch/context/vector_index.py` (`probe_vector_capability`, `compute_local_vector_scores` via `sklearn` TF-IDF + LSA), `--rank-mode enhanced_vector`, `doctor` `local_vector` probe, and `benchmarks/run_m2_retrieval_eval.py`.
 - **Verification Freshness Discrimination:** `evaluate_verification_currency` (`src/agent_orch/tasks/journal.py`) distinguishes `"stale-unrelated"` (fingerprint drifted only outside tested files) from `"stale-uncommitted-drift"` (tested files edited on disk), and clarifies unverified tasks when `last_verification is None`.
 - **SQLite Schema v6 & Memory Expansion:** `SCHEMA_VERSION = 6` (`memories.expires_at` + v4 `memories` + v5 `task_dependencies`/`tasks.role`), `memory add --ttl`, read-time session expiry (`status="expired"`), cross-topic semantic contradiction detection (opposing polarity or numeric value mismatch on shared file/domain terms), approved catalog `procedural` sharing, and ranked memory integration + conflict surfacing in `ContextCompiler.compile`.
 - **Additional Subsystems Completed (`2026-12-25`..`28`):** Local Tree-sitter declarations (`Go`, `Rust`, `Java`, `C`, `C++`, `C#`, `SQL`), verified external `handoff`/`resume --verify`, isolated `task check` (`python-syntax`/`json-syntax`), dependency prerequisites/advisory roles/leases, read-only stdio MCP server (`serve --mcp`), FastAPI control dashboard, Git worktree creation/comparison, `audit`/`backup`/`restore`, and loopback `local-ask`.
 
 ### 3. Known Limitations & Next Engineering Task
-- **Known Limitations:** Small local `1.5B` model still struggles with `code_only` (`H01`, `H05`, `H06`, `H10`) and `superseded` verification discrimination without larger context-reasoning capacity; `task ready` does not yet perform autonomous multi-agent execution/dispatch (`M5.2`–`M5.4`); progressive drill-down beyond `context-expand` (`M2.4`) and vector embeddings benchmark (`M2.5`) remain open.
-- **Recommended Next Engineering Task:** Implement `M2.4` progressive drill-down retrieval and `M2.5` local embedding benchmark against the frozen FTS5+graph baseline, then evaluate larger local models (`3B`/`7B` Qwen2.5-Coder) on `m2b0` scenarios.
+- **Known Limitations:** Small local `1.5B` model still struggles with `code_only` (`H01`, `H05`, `H06`, `H10`) and `superseded` verification discrimination without larger context-reasoning capacity; `task ready` does not yet perform autonomous multi-agent execution/dispatch (`M5.2`–`M5.4`).
+- **Recommended Next Engineering Task:** Evaluate a larger local model (`3B`/`7B` Qwen2.5-Coder) on the `m2b0` held-out suite and advance **M4.3–M4.4** (`model router` + `external reasoning workflow state machine`) / **M3.4** cross-agent handoff benchmark.
 
 ---
 

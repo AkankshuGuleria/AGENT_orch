@@ -49,18 +49,33 @@ def test_mcp_is_scoped_and_read_only(tmp_path: Path, workspace_home: Path) -> No
         ):
             await client.initialize()
             tools = (await client.list_tools()).tools
-            assert {t.name for t in tools} == {"search", "context", "memory", "verification"}
+            assert {t.name for t in tools} == {
+                "search",
+                "context",
+                "memory",
+                "verification",
+                "drill_down",
+            }
             assert all(t.annotations and t.annotations.readOnlyHint for t in tools)
             hits = await client.call_tool("search", {"query": "lookup"})
             assert not hits.isError and "service.py" in str(hits.structuredContent), hits
             context = await client.call_tool("context", {"objective": "Fix lookup"})
             assert not context.isError and "service.py" in str(context.structuredContent), context
+            drill = await client.call_tool(
+                "drill_down", {"kind": "symbol", "target": "lookup", "budget": 1024}
+            )
+            assert not drill.isError and "service.py" in str(drill.structuredContent), drill
             memory = await client.call_tool("memory", {})
             assert "[local path]" in str(memory.structuredContent)
             assert "private" not in str(memory.structuredContent)
             assert (await client.call_tool("verification", {"task_id": task.task_id})).isError
             source.unlink()
             assert (await client.call_tool("search", {"query": "lookup"})).isError
+            assert (
+                await client.call_tool(
+                    "drill_down", {"kind": "symbol", "target": "lookup", "budget": 1024}
+                )
+            ).isError
 
     asyncio.run(asyncio.wait_for(exercise(), timeout=45))
     assert not svc.repo.list_context_snapshots(project.project_id)

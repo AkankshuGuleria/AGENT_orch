@@ -21,6 +21,7 @@ Every command accepts global options (`--home`, `--project <slug|id>`, `--json`)
 | `agent-orch context "<task>" [--project P] [--budget N] [--reserve-output R] [--tokenizer ...] [--rank-mode ...] [--explain] [--out FILE]` | Operational | Compile 3-level progressive package sized to final serialized output (`exit 2` on `budget-too-small`) |
 | `agent-orch context-verify <snapshot-or-file> [--project P]` | Operational | Verify project/worktree match (`exit 6`) and live SHA-256 freshness (`exit 7`) |
 | `agent-orch context-expand <brief-or-snapshot> --ref <ev:...> [--project P] [--budget N]` | Operational | Cryptographically & locally bound bounded expansion (`exit 6` mismatch/tamper, `exit 7` stale, `exit 5` missing) |
+| `agent-orch context-drill <brief-or-snapshot> --kind symbol\|neighbors\|outline\|query --target X [--project P] [--budget N]` | Operational | Progressive M2.4 follow-up drill-down anchored to verified project state (`exit 6` mismatch/secret, `exit 7` stale, `exit 2` budget) |
 | `agent-orch status [--project P]` | Operational | Show workspace store path, Schema v6 version, active project, & index staleness |
 
 ## Task Journal, Memory, Verification & Tooling Commands (`Schema v4–v6`)

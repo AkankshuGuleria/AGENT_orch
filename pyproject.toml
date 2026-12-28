@@ -26,6 +26,10 @@ treesitter = [
 tokenizer = [
     "tokenizers>=0.20,<1.0",
 ]
+vector = [
+    "scikit-learn>=1.5,<2",
+    "numpy>=1.26,<3",
+]
 dashboard = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
 mcp = ["mcp>=1.12,<2"]
 local-model = ["httpx>=0.27,<1", "tokenizers>=0.20,<1"]

@@ -3,14 +3,14 @@
 import re
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
 from agent_orch.indexing.discovery import discover_repository_files
 from agent_orch.memory import MemoryStore
-from agent_orch.models import ProjectRecord
+from agent_orch.models import DrillDownKind, ProjectRecord
 from agent_orch.security.filters import UNTRUSTED_DATA_NOTICE, sanitize_external_text
 from agent_orch.tasks.journal import TaskJournalService
 
@@ -129,6 +129,41 @@ def serve(project: ProjectRecord, journal: TaskJournalService) -> None:
                 if latest
                 else None
             )
+
+        return read(operation)
+
+    @server.tool(annotations=readonly)
+    def drill_down(kind: str, target: str, budget: int = 1024) -> dict[str, Any]:
+        """Run a read-only progressive drill-down (symbol|neighbors|outline|query)."""
+
+        def operation(p: ProjectRecord) -> object:
+            if (
+                kind not in {"symbol", "neighbors", "outline", "query"}
+                or not target.strip()
+                or len(target) > 400
+                or budget < 256
+                or budget > 8192
+                or not p.state_fingerprint
+            ):
+                raise ValueError
+            anchor_pkg, _ = journal.compiler.compile(
+                p,
+                target,
+                token_budget=2048,
+                auto_index=False,
+                save_snapshot=False,
+                use_cartograph=False,
+                tokenizer_spec="estimate",
+            )
+            res = journal.compiler.drill_down(
+                anchor_pkg,
+                p,
+                kind=cast(DrillDownKind, kind),
+                target=target,
+                token_budget=budget,
+                tokenizer_spec="estimate",
+            )
+            return res.model_dump(exclude={"package_id", "project_id", "worktree_id"})
 
         return read(operation)
 

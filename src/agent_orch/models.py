@@ -183,6 +183,15 @@ class TreeSitterCapability(StrictModel):
     reason: str | None = None
 
 
+class LocalVectorCapability(StrictModel):
+    """Probed capabilities of optional offline local vector retrieval."""
+
+    status: ToolAvailability
+    backend: str = "none"
+    dimensions: int = 0
+    reason: str | None = None
+
+
 class IndexStats(StrictModel):
     """Outcome summary from an incremental repository indexing pass."""
 
@@ -341,6 +350,29 @@ class ExpandResult(StrictModel):
     truncated: bool = False
     content: str
     symbols: list[SymbolRecord] = Field(default_factory=list)
+
+
+DrillDownKind = Literal["symbol", "neighbors", "outline", "query"]
+
+
+class DrillDownResult(StrictModel):
+    """Structured progressive drill-down result scoped to a verified project snapshot."""
+
+    package_id: str
+    project_id: str
+    worktree_id: str
+    kind: DrillDownKind
+    target: str
+    tokenizer_id: str
+    token_count_exact: bool
+    tokens_used: int
+    token_budget: int
+    truncated: bool = False
+    symbols: list[SymbolRecord] = Field(default_factory=list)
+    edges: list[EdgeRecord] = Field(default_factory=list)
+    evidence_refs: list[EvidenceRef] = Field(default_factory=list)
+    excerpts: list[ContextExcerpt] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
 
 
 class ContextValidity(StrictModel):

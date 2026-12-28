@@ -16,19 +16,27 @@ from agent_orch.context.tokenizer import (
     TokenCounter,
     resolve_token_counter,
 )
+from agent_orch.context.vector_index import (
+    LocalVectorResult,
+    compute_local_vector_scores,
+    probe_vector_capability,
+)
 
 __all__ = [
     "BudgetTooSmallError",
     "CharsDiv4Estimator",
     "ContextCompiler",
     "HuggingFaceLocalTokenizer",
+    "LocalVectorResult",
     "PageRankResult",
     "ProjectMismatchError",
     "StaleReferenceError",
     "TokenCounter",
     "VALID_RANKING_MODES",
+    "compute_local_vector_scores",
     "compute_personalized_pagerank",
     "estimate_tokens",
+    "probe_vector_capability",
     "render_context_markdown",
     "resolve_token_counter",
 ]
