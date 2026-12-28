@@ -11,7 +11,7 @@ from pathlib import Path
 
 from agent_orch.models import utc_now_iso
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 _VALID_HEX_RE = re.compile(r"^[0-9a-f]{32}$")
 
@@ -414,6 +414,7 @@ class Database:
                         sha256 TEXT NOT NULL,
                         git_head TEXT,
                         created_at TEXT NOT NULL,
+                        expires_at TEXT,
                         UNIQUE(project_id, worktree_id, layer, topic, statement,
                                rel_path, line, sha256)
                     )
@@ -438,6 +439,15 @@ class Database:
                 conn.execute(
                     "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
                     (5, utc_now_iso()),
+                )
+
+            if 6 not in applied:
+                mem_cols = {row[1] for row in conn.execute("PRAGMA table_info(memories)")}
+                if "expires_at" not in mem_cols:
+                    conn.execute("ALTER TABLE memories ADD COLUMN expires_at TEXT")
+                conn.execute(
+                    "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
+                    (6, utc_now_iso()),
                 )
 
     def schema_version(self) -> int:

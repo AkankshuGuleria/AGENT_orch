@@ -86,7 +86,7 @@
           "test_inclusion_count": "10/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 1599.4,
+          "avg_tokens": 1593.3,
           "budget_failures": 0
         },
         "dev": {
@@ -101,7 +101,7 @@
           "test_inclusion_count": "6/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 1623.5,
+          "avg_tokens": 1614.4,
           "budget_failures": 0
         },
         "heldout": {
@@ -116,7 +116,7 @@
           "test_inclusion_count": "4/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 1565.6,
+          "avg_tokens": 1563.8,
           "budget_failures": 0
         }
       },
@@ -133,7 +133,7 @@
           "test_inclusion_count": "10/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 2263.3,
+          "avg_tokens": 2264.1,
           "budget_failures": 0
         },
         "dev": {
@@ -148,7 +148,7 @@
           "test_inclusion_count": "6/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 2070.1,
+          "avg_tokens": 2072.1,
           "budget_failures": 0
         },
         "heldout": {
@@ -163,7 +163,7 @@
           "test_inclusion_count": "4/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 2533.8,
+          "avg_tokens": 2533,
           "budget_failures": 0
         }
       },
@@ -180,7 +180,7 @@
           "test_inclusion_count": "10/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 2302.3,
+          "avg_tokens": 2301.0,
           "budget_failures": 0
         },
         "dev": {
@@ -195,7 +195,7 @@
           "test_inclusion_count": "6/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 2104.5,
+          "avg_tokens": 2105.4,
           "budget_failures": 0
         },
         "heldout": {
@@ -210,7 +210,7 @@
           "test_inclusion_count": "4/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 2579.2,
+          "avg_tokens": 2574.9,
           "budget_failures": 0
         }
       }
@@ -229,7 +229,7 @@
           "test_inclusion_count": "13/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 1778.4,
+          "avg_tokens": 1780.4,
           "budget_failures": 0
         },
         "dev": {
@@ -244,7 +244,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 1811.6,
+          "avg_tokens": 1823.6,
           "budget_failures": 0
         },
         "heldout": {
@@ -259,7 +259,7 @@
           "test_inclusion_count": "6/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 1731.9,
+          "avg_tokens": 1719.8,
           "budget_failures": 0
         }
       },
@@ -276,7 +276,7 @@
           "test_inclusion_count": "13/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 3243.6,
+          "avg_tokens": 3241.5,
           "budget_failures": 0
         },
         "dev": {
@@ -291,7 +291,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 3369.1,
+          "avg_tokens": 3372.6,
           "budget_failures": 0
         },
         "heldout": {
@@ -306,7 +306,7 @@
           "test_inclusion_count": "6/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 3067.8,
+          "avg_tokens": 3057.8,
           "budget_failures": 0
         }
       },
@@ -323,7 +323,7 @@
           "test_inclusion_count": "13/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 4392.6,
+          "avg_tokens": 4386.1,
           "budget_failures": 0
         },
         "dev": {
@@ -338,7 +338,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 4555,
+          "avg_tokens": 4547.4,
           "budget_failures": 0
         },
         "heldout": {
@@ -353,7 +353,7 @@
           "test_inclusion_count": "6/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 4165.2,
+          "avg_tokens": 4160.3,
           "budget_failures": 0
         }
       }
@@ -372,7 +372,7 @@
           "test_inclusion_count": "13/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 1776.3,
+          "avg_tokens": 1782,
           "budget_failures": 0
         },
         "dev": {
@@ -387,7 +387,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 1815.4,
+          "avg_tokens": 1824.7,
           "budget_failures": 0
         },
         "heldout": {
@@ -402,7 +402,7 @@
           "test_inclusion_count": "6/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 1721.6,
+          "avg_tokens": 1722.2,
           "budget_failures": 0
         }
       },
@@ -419,7 +419,7 @@
           "test_inclusion_count": "13/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 3230.7,
+          "avg_tokens": 3235.9,
           "budget_failures": 0
         },
         "dev": {
@@ -434,7 +434,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 3368.9,
+          "avg_tokens": 3373.6,
           "budget_failures": 0
         },
         "heldout": {
@@ -449,7 +449,7 @@
           "test_inclusion_count": "6/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 3037.3,
+          "avg_tokens": 3043.1,
           "budget_failures": 0
         }
       },
@@ -466,7 +466,7 @@
           "test_inclusion_count": "13/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 4394.1,
+          "avg_tokens": 4387.5,
           "budget_failures": 0
         },
         "dev": {
@@ -481,7 +481,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 4552.4,
+          "avg_tokens": 4544.7,
           "budget_failures": 0
         },
         "heldout": {
@@ -496,7 +496,7 @@
           "test_inclusion_count": "6/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 4172.4,
+          "avg_tokens": 4167.5,
           "budget_failures": 0
         }
       }
@@ -515,7 +515,7 @@
           "test_inclusion_count": "14/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 1780.0,
+          "avg_tokens": 1783.0,
           "budget_failures": 0
         },
         "dev": {
@@ -530,7 +530,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 1820.6,
+          "avg_tokens": 1824.4,
           "budget_failures": 0
         },
         "heldout": {
@@ -545,7 +545,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 1723.1,
+          "avg_tokens": 1724.9,
           "budget_failures": 0
         }
       },
@@ -562,7 +562,7 @@
           "test_inclusion_count": "14/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 3263.7,
+          "avg_tokens": 3262.4,
           "budget_failures": 0
         },
         "dev": {
@@ -577,7 +577,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 3399.4,
+          "avg_tokens": 3401.6,
           "budget_failures": 0
         },
         "heldout": {
@@ -592,7 +592,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 3073.8,
+          "avg_tokens": 3067.5,
           "budget_failures": 0
         }
       },
@@ -609,7 +609,7 @@
           "test_inclusion_count": "14/14",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/4",
-          "avg_tokens": 4662.9,
+          "avg_tokens": 4655.8,
           "budget_failures": 0
         },
         "dev": {
@@ -624,7 +624,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 4816.6,
+          "avg_tokens": 4808.5,
           "budget_failures": 0
         },
         "heldout": {
@@ -639,7 +639,7 @@
           "test_inclusion_count": "7/7",
           "false_answer_rate_on_unknown": 0.0,
           "false_answer_unknown_count": "0/2",
-          "avg_tokens": 4447.6,
+          "avg_tokens": 4442,
           "budget_failures": 0
         }
       }
@@ -957,47 +957,47 @@
   ],
   "strategy_latency_ms": {
     "lexical_only": {
-      "p50": 201.7,
-      "p95": 274.85
+      "p50": 268.91,
+      "p95": 375.55
     },
     "m1_baseline": {
-      "p50": 253.2,
-      "p95": 353.72
+      "p50": 322.88,
+      "p95": 422.11
     },
     "enhanced_no_pagerank": {
-      "p50": 293.37,
-      "p95": 467.8
+      "p50": 317.31,
+      "p95": 440.14
     },
     "enhanced_pagerank": {
-      "p50": 292.91,
-      "p95": 385.44
+      "p50": 324.61,
+      "p95": 431.6
     }
   },
   "performance_scale": {
     "sample_size": 5,
     "fixture": "perf-scale-150",
     "cold_index_ms": {
-      "p50": 463.64,
-      "p95": 705.53
+      "p50": 545.84,
+      "p95": 1907.94
     },
     "unchanged_warm_ms": {
-      "p50": 335.9,
-      "p95": 375.78
+      "p50": 365.41,
+      "p95": 490.43
     },
     "one_file_reindex_ms": {
-      "p50": 357.34,
-      "p95": 386.83
+      "p50": 389.16,
+      "p95": 473.01
     },
     "compile_no_pagerank_ms": {
-      "p50": 625.35,
-      "p95": 690.02
+      "p50": 755.97,
+      "p95": 776.28
     },
     "compile_pagerank_ms": {
-      "p50": 720.68,
-      "p95": 735.92
+      "p50": 792.03,
+      "p95": 855.2
     },
-    "pagerank_p95_overhead_pct": 6.65,
-    "peak_tracemalloc_kib": 2336.68
+    "pagerank_p95_overhead_pct": 10.17,
+    "peak_tracemalloc_kib": 2346.45
   },
   "pagerank_gate_decision": {
     "heldout_2k_complete_no_pr": "8/8",
@@ -1008,7 +1008,7 @@
     "heldout_2k_recall_pr": 0.9688,
     "heldout_4k_recall_no_pr": 0.9688,
     "heldout_4k_recall_pr": 0.9688,
-    "pagerank_p95_overhead_pct": 6.65,
+    "pagerank_p95_overhead_pct": 10.17,
     "promote_to_default": false
   }
 }

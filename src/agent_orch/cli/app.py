@@ -1469,12 +1469,15 @@ def memory_add(
     statement: str,
     file: Annotated[str, typer.Option("--file")],
     line: Annotated[int, typer.Option("--line", min=1)],
+    ttl: Annotated[int | None, typer.Option("--ttl", min=1)] = None,
 ) -> None:
     """Record one claim per topic, citing a repository-relative file and line."""
     svc = _services(ctx)
     try:
         project = svc.registry.resolve_project(_effective_project_arg(ctx, None))
-        item = MemoryStore(svc.db).remember(project, layer, topic, statement, file, line)
+        item = MemoryStore(svc.db).remember(
+            project, layer, topic, statement, file, line, ttl_seconds=ttl
+        )
         _emit_json({"notice": UNTRUSTED_DATA_NOTICE, "memory": item.model_dump()})
     except Exception as exc:
         _exit_task_error(exc, as_json=True)

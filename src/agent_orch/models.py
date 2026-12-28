@@ -498,6 +498,7 @@ class VerificationCurrency(StrictModel):
         "current-observed",
         "current-reported",
         "stale-uncommitted-drift",
+        "stale-unrelated",
         "stale-head-changed",
         "incomplete-revision",
         "worktree-mismatch",

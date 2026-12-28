@@ -186,7 +186,10 @@ def render_resume_markdown(pkg: ResumePackage) -> str:
 
     lines.append("## Last Reliable Checkpoint & Verification Currency")
     if pkg.last_verification is None:
-        lines.append("- *No verification records attached to this task yet.*")
+        lines.append(
+            "- *No verification records attached to this task yet "
+            "(unverified — do NOT claim current_observed).*"
+        )
     else:
         lv = pkg.last_verification
         trust = (
@@ -194,7 +197,12 @@ def render_resume_markdown(pkg: ResumePackage) -> str:
             if lv.is_machine_verified
             else "AGENT-REPORTED (NOT machine-verified)"
         )
-        curr = "CURRENT" if lv.is_current else f"STALE ({lv.currency_status})"
+        if lv.is_current:
+            curr = "CURRENT"
+        elif lv.currency_status == "stale-unrelated":
+            curr = "STALE-UNRELATED (unrelated drift; test did NOT fail)"
+        else:
+            curr = f"STALE ({lv.currency_status})"
         lines.append(
             f"- **Last Verification (`{lv.verification_id[:8]}`):** "
             f"`{lv.result}` via `{lv.command}` "
@@ -958,12 +966,7 @@ class TaskJournalService:
                 tested_fingerprint=rec.tested_fingerprint,
             )
 
-        if drifted_files or fp_changed:
-            detail = (
-                f"tested file(s) modified/removed ({', '.join(drifted_files[:4])})"
-                if drifted_files
-                else "working tree changed relative to tested fingerprint"
-            )
+        if drifted_files:
             return VerificationCurrency(
                 verification_id=rec.verification_id,
                 command=rec.command,
@@ -975,8 +978,30 @@ class TaskJournalService:
                 is_machine_verified=False,
                 stale_files=drifted_files,
                 reason=(
-                    f"Working-tree drift since test ({detail}); "
+                    "Working-tree drift modified/removed tested file(s) "
+                    f"({', '.join(drifted_files[:4])}); "
                     "cannot treat historical result as current."
+                ),
+                recorded_at=rec.recorded_at,
+                tested_head=rec.git_head,
+                tested_fingerprint=rec.tested_fingerprint,
+            )
+
+        if fp_changed:
+            return VerificationCurrency(
+                verification_id=rec.verification_id,
+                command=rec.command,
+                result=rec.result,
+                origin=rec.origin,
+                actor=rec.actor,
+                currency_status="stale-unrelated",
+                is_current=False,
+                is_machine_verified=False,
+                stale_files=[],
+                reason=(
+                    "Unrelated working-tree files changed relative to tested fingerprint; "
+                    "tested files match live disk, so historical result is unconfirmed on the "
+                    "full tree (not proven failed)."
                 ),
                 recorded_at=rec.recorded_at,
                 tested_head=rec.git_head,
@@ -1177,7 +1202,19 @@ class TaskJournalService:
         ]
         last_ver = ver_currencies[0] if ver_currencies else None
         if last_ver is None:
-            missing_evidence.append("No test/verification evidence recorded yet.")
+            missing_evidence.append(
+                "No test/verification evidence recorded yet "
+                "(origin=unknown; do NOT claim current_observed)."
+            )
+        elif last_ver.currency_status == "stale-unrelated":
+            stale_warnings.append(
+                f"UNRELATED DRIFT SINCE '{last_ver.result.upper()}' VERIFICATION "
+                f"(stale-unrelated): {last_ver.reason}"
+            )
+            next_checks.append(
+                f"Confirm `{last_ver.command}` on live tree "
+                "(unrelated files drifted; historical test did not fail)."
+            )
         elif not last_ver.is_current:
             stale_warnings.append(
                 f"PRIOR '{last_ver.result.upper()}' VERIFICATION IS STALE "

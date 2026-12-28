@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sqlite3
 import uuid
 from pathlib import Path
 from typing import Literal
@@ -12,6 +13,7 @@ from agent_orch.context.pagerank import PageRankResult, compute_personalized_pag
 from agent_orch.context.tokenizer import CharsDiv4Estimator, TokenCounter, resolve_token_counter
 from agent_orch.indexing.discovery import compute_state_fingerprint, discover_repository_files
 from agent_orch.indexing.pipeline import IndexingPipeline
+from agent_orch.memory import Memory, MemoryStore
 from agent_orch.models import (
     ConfidenceKind,
     ContextExcerpt,
@@ -550,6 +552,35 @@ class ContextCompiler:
                     ):
                         bump(f.rel_path, 2.2, "related-test")
 
+        # Integrate active checkout memories into enhanced retrieval without overriding repo state
+        matched_memory_notes: list[str] = []
+        memory_conflict_warnings: list[str] = []
+        if ranking_mode in {"enhanced_no_pagerank", "enhanced_pagerank"}:
+            discovered_map = {f.rel_path: f for f in discovered}
+            try:
+                all_memories: list[Memory] = MemoryStore(self.repo.db).recall_with_inventory(
+                    project, discovered_map, history=True
+                )
+            except (sqlite3.Error, ValueError):
+                all_memories = []
+            for mem in all_memories:
+                mem_blob = f"{mem.topic} {mem.statement} {mem.rel_path}".lower()
+                term_match = not terms or any(t in mem_blob for t in terms)
+                if not term_match:
+                    continue
+                if mem.status == "current":
+                    bump(mem.rel_path, 1.4, f"memory:{mem.layer.value}")
+                    if len(matched_memory_notes) < 2:
+                        matched_memory_notes.append(
+                            f"[memory:{mem.layer.value} · heuristic · {mem.rel_path}:{mem.line}] "
+                            f"{mem.statement}"
+                        )
+                elif mem.status == "conflict" and len(memory_conflict_warnings) < 2:
+                    memory_conflict_warnings.append(
+                        f"Conflicting memory claim on '{mem.topic}' "
+                        f"({mem.rel_path}:{mem.line}): inspect repository before trusting."
+                    )
+
         # Check content of top ranked files so multi-word natural language matches aren't penalized
         top_check = sorted(file_scores.items(), key=lambda kv: -kv[1])[:5]
         for rp, _ in top_check:
@@ -596,8 +627,11 @@ class ContextCompiler:
         )
 
         constraints = _extract_constraints(contents)
+        for mem_note in matched_memory_notes:
+            if mem_note not in constraints:
+                constraints.append(mem_note)
         verif_cmds = _infer_verification_commands(root, project.stack, contents.get("package.json"))
-        missing_info: list[str] = []
+        missing_info: list[str] = list(memory_conflict_warnings)
         if not ranked_files_raw or not has_strong_signal:
             missing_terms = [t for t in terms if t not in matched_terms_in_repo]
             missing_hint = (

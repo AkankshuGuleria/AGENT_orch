@@ -4,10 +4,10 @@ All notable changes to Agent_Orch are documented in this file.
 
 ## Unreleased 2026-12-28
 
-- Added local declaration extraction for seven grammars, stricter discovery, freshness checks and tokenizer handling.
-- Added checkout-scoped memory, role-filtered task prerequisites, verified handoffs, isolated syntax checks, workspace backups and journal audits.
-- Shared the local llama.cpp runner between the benchmark and CLI. Corrected two benchmark fixtures that reused indexes after file edits.
-- Schema migrations 4 and 5 preserve older workspace data. Refresh existing indexes to apply stricter file exclusions.
+- Added local declaration extraction for seven grammars (`Go`, `Rust`, `Java`, `C`, `C++`, `C#`, `SQL`), stricter discovery, freshness checks and tokenizer handling.
+- Added checkout-scoped memory (`Schema v4`), role-filtered task prerequisites (`Schema v5`), memory TTL expiry (`expires_at`, `Schema v6`, `--ttl`), semantic contradiction detection, active-memory retrieval ranking integration in `ContextCompiler`, verified handoffs, isolated syntax checks, workspace backups, journal audits, worktree management, stdio MCP server, and FastAPI control dashboard.
+- Fixed verification freshness conflation (`stale-unrelated` vs `stale-uncommitted-drift`) and repeated live Qwen2.5-Coder-1.5B-Instruct (`Q4_K_M`) M2B.0 evaluation (`m2b0_freshness_eval.json`, `m2b0_freshness_guide_eval.json`), reducing `2048` Arm C `critical_error_trials` from `4/10` to `1/10` on both prompt styles while keeping `0` accuracy regressions on the frozen 24-task retrieval suite (`m2b_memory_regression.json`).
+- Schema migrations 4, 5, and 6 preserve older workspace data. Refresh existing indexes to apply stricter file exclusions.
 
 ## [0.1.0-m2a] - 2026-12-24
 

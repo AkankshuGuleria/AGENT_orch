@@ -176,9 +176,9 @@ def test_v2_to_v3_migration_preserves_registry_fts_snapshots_and_reopens(
     conn.commit()
     conn.close()
 
-    # First open upgrades v2 -> v5 safely
+    # First open upgrades v2 -> v6 safely
     db = Database(db_path)
-    assert db.schema_version() == 5
+    assert db.schema_version() == 6
     store = WorkspaceRepository(db)
 
     proj = store.get_project("v2-shop")
@@ -190,7 +190,7 @@ def test_v2_to_v3_migration_preserves_registry_fts_snapshots_and_reopens(
     assert len(hits) == 1
     assert hits[0].rel_path == "service.py"
 
-    # Reopening upgraded v5 DB must be completely idempotent & preserve task records
+    # Reopening upgraded v6 DB must be completely idempotent & preserve task records
     compiler = ContextCompiler(
         store, IndexingPipeline(store, CartographAdapter(executable="__none__"))
     )
@@ -203,7 +203,7 @@ def test_v2_to_v3_migration_preserves_registry_fts_snapshots_and_reopens(
     )
 
     db_reopened = Database(db_path)
-    assert db_reopened.schema_version() == 5
+    assert db_reopened.schema_version() == 6
     store2 = WorkspaceRepository(db_reopened)
     assert store2.get_task(t.task_id, project_id=pid, worktree_id=proj.worktree_id).objective == (
         "Test migrated task storage"
@@ -654,3 +654,60 @@ def test_cross_worktree_same_head_missing_snapshot_reported_origin_and_budgets(
     )
     with pytest.raises(TaskConflictError):
         svc.claim_task(p_wt1, task.task_id, actor="agent-a", expected_version=task.version)
+
+
+def test_verification_distinguishes_unrelated_drift_from_tested_file_drift(
+    workspace_home: Path, tmp_path: Path
+) -> None:
+    """Editing an unrelated file marks verification stale-unrelated, not tested-file drift."""
+    repo = build_godot_repair_fixture(tmp_path / "godot")
+    (repo / "README.md").write_text("# Repair Repo\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(repo), "add", "README.md"], check=True, capture_output=True)
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-m", "add readme"], check=True, capture_output=True
+    )
+
+    db = Database(workspace_home / "workspace.db")
+    store = WorkspaceRepository(db)
+    reg = ProjectRegistry(store)
+    pipe = IndexingPipeline(store, CartographAdapter(executable="__none__"))
+    comp = ContextCompiler(store, pipe)
+    svc = TaskJournalService(store, comp)
+
+    proj = reg.add_project(repo, name="godot-drift")
+    pipe.index_project(proj, use_cartograph=False)
+    proj = reg.resolve_project("godot-drift")
+
+    task, _ = svc.create_task(
+        proj,
+        objective="Check repair_apply guard verification currency",
+        acceptance_criteria=["Distinguish unrelated drift cleanly"],
+        next_action="Inspect currency",
+    )
+    task, _ver, _ = svc.record_verification(
+        proj,
+        task.task_id,
+        command="godot --headless -s tests/test_repair_preview.gd",
+        result="passed",
+        origin="reported",
+        actor="agent-a",
+        expected_version=task.version,
+        tested_paths=["scripts/repair_apply.gd", "tests/test_repair_preview.gd"],
+    )
+
+    # Unrelated README edit only -> stale-unrelated (not stale-uncommitted-drift!)
+    (repo / "README.md").write_text("# Repair Repo\nUpdated usage.\n", encoding="utf-8")
+    unrel_pkg, unrel_md = svc.resume_task(proj, task.task_id, token_budget=2048)
+    assert unrel_pkg.last_verification is not None
+    assert unrel_pkg.last_verification.currency_status == "stale-unrelated"
+    assert unrel_pkg.last_verification.is_current is False
+    assert unrel_pkg.last_verification.stale_files == []
+    assert "stale-unrelated" in unrel_md
+    assert "did not fail" in unrel_md.lower()
+
+    # Tested script edit -> stale-uncommitted-drift
+    (repo / "scripts" / "repair_apply.gd").write_text("# modified\n", encoding="utf-8")
+    tested_pkg, _ = svc.resume_task(proj, task.task_id, token_budget=2048)
+    assert tested_pkg.last_verification is not None
+    assert tested_pkg.last_verification.currency_status == "stale-uncommitted-drift"
+    assert "scripts/repair_apply.gd" in tested_pkg.last_verification.stale_files

@@ -8,7 +8,7 @@ Agent_Orch preserves accurate, evidence-backed engineering context across multip
 
 ## Current status
 
-Schema v5 adds task dependencies and roles on top of v4 evidence-bound memory.
+Schema v6 adds memory TTL expiry (`expires_at`) on top of v5 task dependencies/roles and v4 evidence-bound checkout memory.
 See [the current checkpoint](CHECKPOINTS.md) for measured results and open milestones.
 
 ### What Works Today
@@ -97,7 +97,7 @@ agent-orch --project shop handoff TASK_ID --to codex --out ../handoff.json
 agent-orch --project shop resume --verify ../handoff.json
 ```
 
-- Memory layers are working, session, project, episodic, semantic, procedural and global. All persist privately in the checkout. Each topic represents a single claim per layer. Different current statements for that topic conflict. Ordinary listing hides conflicts and stale evidence. Use `--history` to inspect them.
+- Memory layers are working, session, project, episodic, semantic, procedural and global. All persist privately in the checkout. Optional `--ttl <seconds>` sets session expiry (`expires_at`, Schema v6). Each topic represents a single claim per layer; different current statements for that topic conflict, and opposing-polarity or mismatched-value statements on shared files/terms are flagged as semantic contradictions. Ordinary listing hides stale/expired claims and conflicts. Use `--history` to inspect them.
 - Cross-project sharing accepts only a matching catalog statement in the procedural layer. Run `memory share --help` for the allowlist. Supply the source memory ID, `--to` destination, exact `--approve` statement and a destination `--file` and `--line`. The new record has independent evidence.
 - Repeat `--after` to require multiple existing tasks. Only completed prerequisites unlock dependents. A cancelled prerequisite leaves its dependents blocked. Roles filter the queue and confer no permissions.
 - `task check` accepts `python-syntax` or `json-syntax`. It validates the discovered file bytes without executing the file. Each recorded check increments the task version. Exit 1 means the observed result did not pass. Manually entered results stay reported.

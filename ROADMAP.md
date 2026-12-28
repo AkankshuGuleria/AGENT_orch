@@ -52,10 +52,10 @@ Each milestone is broken into numbered engineering tasks with explicit dependenc
 
 ### Phase 2B and memory expansion (in progress)
 
-- M2B.0 has a saved Qwen experiment. Repeat it after the benchmark freshness fix before comparing new model results.
-- M2.1 and M2.2 have seven persistent layers, checkout and evidence binding, deduplication, read-time drift detection and single-topic conflicts. Session expiry, semantic contradiction analysis and integration into ranked retrieval remain open.
-- M2.3 supports approved catalog procedures with independent destination evidence. No free-form sharing.
-- M2.4: Progressive retrieval protocol (compact initial 2K/4K package + follow-up drill-down queries).
+- M2B.0 verified Qwen2.5-Coder-1.5B-Instruct (`Q4_K_M`, `llama-server`) before and after the verification-freshness fix (`stale-unrelated` vs `stale-uncommitted-drift`). Separating unrelated drift reduced held-out Arm C `2048` `critical_error_trials` from `4/10` to `1/10` on both `schema` and `guide` prompts and doubled `evidence_status_correct` (`2/10` -> `4/10`).
+- M2.1 and M2.2 implement seven persistent checkout layers, evidence binding (`file_sha256`, `git_head`), deduplication, read-time drift detection, TTL session expiry (`expires_at`, Schema v6 / `memory add --ttl`), single-topic & cross-topic semantic contradiction detection, and ranked retrieval integration in `ContextCompiler`.
+- M2.3 supports approved catalog procedures with independent destination evidence (`memory share`). No free-form sharing.
+- M2.4: Progressive retrieval protocol (`context-expand` + follow-up drill-down queries) — initial 3-level expansion operational; multi-step adaptive drill-down open.
 - M2.5: Optional local vector embedding retrieval benchmarked against FTS5+graph baseline.
 - M2.6: Reproducible Context Retrieval Benchmark (precision, recall, irrelevant token ratio, token savings).
 

@@ -4,6 +4,31 @@ This file tracks verified milestone completion state so any new AI coding agent 
 
 ---
 
+## Checkpoint: Schema v6, M2B.0 Freshness Repeat & Memory Expansion (`2026-12-28`)
+
+### 1. Verification Status Summary
+- **Passed Checks:**
+  - `pytest -v d:\AGENT_ORCH\tests` -> **`64 passed in 142.21s (0:02:22)`** (`0 failed`, `0 skipped`; includes all M1A/M1B/M2A suites plus Dec 28 memory, verified handoff, dependencies/leases, observed syntax checks, backup/restore, dashboard, MCP, worktree, verification-freshness, and Schema v6 TTL/contradiction/retrieval integration suites).
+  - `ruff check d:\AGENT_ORCH\src d:\AGENT_ORCH\tests d:\AGENT_ORCH\benchmarks` -> **`All checks passed!`** (`exit 0`).
+  - `mypy --config-file d:\AGENT_ORCH\pyproject.toml d:\AGENT_ORCH\src` -> **`Success: no issues found in 37 source files`** (`exit 0`).
+  - Frozen 24-task retrieval regression check (`benchmarks/results/m2b_memory_regression.json` vs `benchmarks/results/m1b_eval_results.json`): **`0` accuracy differences (`ACCURACY_DIFFS: []`)**; `enhanced_no_pagerank` held-out at `2048` preserves `8/8` (`1.0`) complete evidence, `0.9688` `recall_at_5`, `0.735` `precision_at_5`, `6/7` `test_inclusion_count`, `0/2` `false_answer_unknown_count`, `1722.2` `avg_tokens`, and `0` `budget_failures`; `pagerank_p95_overhead_pct` = `10.17%` (`promote_to_default: false`).
+  - Live offline **M2B.0 Qwen2.5-Coder-1.5B-Instruct (`Q4_K_M`)** freshness repeat via local `llama-server b13700` (`n=10` held-out scenarios):
+    - **`schema` prompt (`benchmarks/results/m2b0_freshness_eval.json`):** `2048` Arm C reduced `critical_error_trials` from `4/10` to `1/10` (vs `9/10` Arm A, `7/10` Arm B), doubled `evidence_status_correct` (`2/10` -> `4/10`), reached `safe_resumes=1/10` (`H07`), `unknowns_handled_correct=2/4`; `4096` Arm C reduced `critical_error_trials` to `2/10` (vs `9/10` Arm A, `10/10` Arm B), `evidence_status_correct=4/10`, `unknowns_handled_correct=2/4`.
+    - **`guide` prompt (`benchmarks/results/m2b0_freshness_guide_eval.json`):** `2048` Arm C reached `safe_resumes=2/10` (`H02`, `H07`), cut `critical_error_trials` to `1/10` (vs `9/10` Arm A, `7/10` Arm B), achieved `code_location_correct=7/10`, `test_location_correct=8/10`, `evidence_status_correct=4/10`, `unknowns_handled_correct=2/4`; `4096` Arm C reached `safe_resumes=2/10` with `critical_error_trials=5/10`, `evidence_status_correct=3/10`, `invalid_responses=1` (`H04` JSON decode error).
+    - On both `schema` and `guide` repeats, Arm C emitted `stale_unrelated` accurately on `H04` (`2048`) and `H09` (`2048`/`4096`) with `0` critical errors on unrelated-drift Arm C valid responses.
+- **Failed Checks:** None (note `H04@4096` in `guide` had `1` malformed JSON model output, explicitly counted in `invalid_responses=1`).
+
+### 2. Implemented Since Milestone 2A Checkpoint
+- **Verification Freshness Discrimination:** `evaluate_verification_currency` (`src/agent_orch/tasks/journal.py`) distinguishes `"stale-unrelated"` (fingerprint drifted only outside tested files) from `"stale-uncommitted-drift"` (tested files edited on disk), and clarifies unverified tasks when `last_verification is None`.
+- **SQLite Schema v6 & Memory Expansion:** `SCHEMA_VERSION = 6` (`memories.expires_at` + v4 `memories` + v5 `task_dependencies`/`tasks.role`), `memory add --ttl`, read-time session expiry (`status="expired"`), cross-topic semantic contradiction detection (opposing polarity or numeric value mismatch on shared file/domain terms), approved catalog `procedural` sharing, and ranked memory integration + conflict surfacing in `ContextCompiler.compile`.
+- **Additional Subsystems Completed (`2026-12-25`..`28`):** Local Tree-sitter declarations (`Go`, `Rust`, `Java`, `C`, `C++`, `C#`, `SQL`), verified external `handoff`/`resume --verify`, isolated `task check` (`python-syntax`/`json-syntax`), dependency prerequisites/advisory roles/leases, read-only stdio MCP server (`serve --mcp`), FastAPI control dashboard, Git worktree creation/comparison, `audit`/`backup`/`restore`, and loopback `local-ask`.
+
+### 3. Known Limitations & Next Engineering Task
+- **Known Limitations:** Small local `1.5B` model still struggles with `code_only` (`H01`, `H05`, `H06`, `H10`) and `superseded` verification discrimination without larger context-reasoning capacity; `task ready` does not yet perform autonomous multi-agent execution/dispatch (`M5.2`–`M5.4`); progressive drill-down beyond `context-expand` (`M2.4`) and vector embeddings benchmark (`M2.5`) remain open.
+- **Recommended Next Engineering Task:** Implement `M2.4` progressive drill-down retrieval and `M2.5` local embedding benchmark against the frozen FTS5+graph baseline, then evaluate larger local models (`3B`/`7B` Qwen2.5-Coder) on `m2b0` scenarios.
+
+---
+
 ## Checkpoint: Milestone 2A Complete (`2026-12-24`)
 
 ### 1. Verification Status Summary
