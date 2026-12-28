@@ -119,6 +119,19 @@ def test_session_ttl_expiry_semantic_contradiction_and_retrieval_integration(
         m.memory_id == session_mem.memory_id and m.status == "expired" for m in hist
     )
 
+    # Re-remembering the identical claim without TTL clears expires_at and restores current state
+    refreshed = store.remember(
+        project,
+        Layer.SESSION,
+        "temp-note",
+        "Inspect helper order formatting",
+        "helper.py",
+        1,
+    )
+    assert refreshed.memory_id == session_mem.memory_id
+    assert refreshed.expires_at is None
+    assert refreshed.status == "current"
+
     # CLI --ttl smoke test
     cli = CliRunner()
     res = cli.invoke(

@@ -169,15 +169,14 @@ class MemoryStore:
             """,
                 (*key, str(uuid4()), head, now_iso, exp_iso),
             )
-            if exp_iso is not None:
-                conn.execute(
-                    """
-                    UPDATE memories SET expires_at=?
-                    WHERE project_id=? AND worktree_id=? AND layer=? AND topic=?
-                      AND statement=? AND rel_path=? AND line=? AND sha256=?
-                """,
-                    (exp_iso, *key),
-                )
+            conn.execute(
+                """
+                UPDATE memories SET expires_at=?
+                WHERE project_id=? AND worktree_id=? AND layer=? AND topic=?
+                  AND statement=? AND rel_path=? AND line=? AND sha256=?
+            """,
+                (exp_iso, *key),
+            )
             row = conn.execute(
                 """
                 SELECT memory_id FROM memories WHERE project_id=? AND worktree_id=? AND

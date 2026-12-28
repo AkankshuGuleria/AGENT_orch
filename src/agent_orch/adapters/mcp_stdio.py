@@ -10,7 +10,7 @@ from mcp.types import ToolAnnotations
 
 from agent_orch.indexing.discovery import discover_repository_files
 from agent_orch.memory import MemoryStore
-from agent_orch.models import DrillDownKind, ProjectRecord
+from agent_orch.models import ContextPackage, DrillDownKind, ProjectRecord, utc_now_iso
 from agent_orch.security.filters import UNTRUSTED_DATA_NOTICE, sanitize_external_text
 from agent_orch.tasks.journal import TaskJournalService
 
@@ -146,14 +146,23 @@ def serve(project: ProjectRecord, journal: TaskJournalService) -> None:
                 or not p.state_fingerprint
             ):
                 raise ValueError
-            anchor_pkg, _ = journal.compiler.compile(
-                p,
-                target,
-                token_budget=2048,
-                auto_index=False,
-                save_snapshot=False,
-                use_cartograph=False,
-                tokenizer_spec="estimate",
+            anchor_pkg = ContextPackage(
+                package_id="mcp-drilldown-anchor",
+                project_id=p.project_id,
+                project_slug=p.slug,
+                project_name=p.name,
+                worktree_id=p.worktree_id,
+                index_generation=p.index_generation,
+                task=target,
+                token_budget=budget,
+                reserve_output_tokens=0,
+                effective_budget=budget,
+                estimated_tokens=0,
+                state_fingerprint=p.state_fingerprint,
+                generated_at=utc_now_iso(),
+                untrusted_data_notice=UNTRUSTED_DATA_NOTICE,
+                objective=target,
+                project_state={},
             )
             res = journal.compiler.drill_down(
                 anchor_pkg,

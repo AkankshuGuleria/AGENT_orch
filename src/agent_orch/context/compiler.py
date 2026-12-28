@@ -36,6 +36,7 @@ from agent_orch.registry.service import detect_git_state
 from agent_orch.security.filters import (
     UNTRUSTED_DATA_NOTICE,
     SecurityBoundaryError,
+    ensure_within_root,
     is_secret_path,
     redact_secrets,
 )
@@ -1379,11 +1380,18 @@ class ContextCompiler:
         if {rp: f.sha256 for rp, f in allowed_map.items()} != indexed_hashes:
             raise StaleReferenceError("Repository changed since indexing. Refresh the index.")
 
-        if kind in {"outline", "neighbors"} and ("/" in clean_target or "." in clean_target):
+        if kind in {"outline", "neighbors"}:
             norm_path = clean_target.replace("\\", "/").lstrip("/")
             secret, reason = is_secret_path(norm_path)
             if secret:
                 raise SecurityBoundaryError(f"Refused secret path ({reason}): {norm_path}")
+            if (
+                kind == "outline"
+                or "/" in clean_target
+                or "." in clean_target
+                or ".." in clean_target
+            ):
+                ensure_within_root(root, root / norm_path)
             if (
                 norm_path in package.referenced_files
                 and (
@@ -1391,9 +1399,9 @@ class ContextCompiler:
                     or allowed_map[norm_path].sha256 != package.referenced_files[norm_path]
                 )
             ):
-                    raise StaleReferenceError(
-                        f"File '{norm_path}' changed since context package creation."
-                    )
+                raise StaleReferenceError(
+                    f"File '{norm_path}' changed since context package creation."
+                )
             if kind == "outline" and norm_path not in allowed_map:
                 raise SecurityBoundaryError(
                     f"Target '{norm_path}' is outside current authorized project files."

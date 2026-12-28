@@ -372,6 +372,14 @@ def test_m24_progressive_drilldown_protocols_and_security(
         compiler.drill_down(
             pkg, proj_web, kind="outline", target=".env.local", tokenizer_spec="estimate"
         )
+    with pytest.raises(SecurityBoundaryError):
+        compiler.drill_down(
+            pkg, proj_web, kind="outline", target="id_rsa", tokenizer_spec="estimate"
+        )
+    with pytest.raises(SecurityBoundaryError):
+        compiler.drill_down(
+            pkg, proj_web, kind="outline", target="../escape.py", tokenizer_spec="estimate"
+        )
 
     # CLI context-drill returns JSON (exit 0) and exit 7 once repo file drifts
     brief_file = tmp_path / "web_brief.json"
