@@ -43,6 +43,7 @@ from agent_orch.models import (
     ToolAvailability,
     VerificationResultStatus,
 )
+from agent_orch.orchestration.scheduler import TaskOrchestrator
 from agent_orch.reasoning.workflow import ReasoningWorkflowEngine, WorkflowError
 from agent_orch.registry.service import ProjectRegistry
 from agent_orch.registry.worktrees import compare_worktrees, create_worktree
@@ -89,6 +90,7 @@ class RuntimeServices:
         self.compiler = ContextCompiler(self.repo, self.pipeline)
         self.tasks = TaskJournalService(self.repo, self.compiler)
         self.reasoning = ReasoningWorkflowEngine(self.db, self.repo)
+        self.orchestrator = TaskOrchestrator(self.tasks, self.cartograph)
 
 
 def _emit_json(data: Any) -> None:
@@ -1679,6 +1681,122 @@ def task_check(
         raise typer.Exit(code=1)
 
 
+@task_app.command("heartbeat")
+def task_heartbeat(
+    ctx: typer.Context,
+    task_id: str,
+    actor: Annotated[str, typer.Option("--actor", help="Current owner actor.")],
+    expected_version: Annotated[int, typer.Option("--expected-version", min=1)],
+    lease_seconds: Annotated[int, typer.Option("--lease-seconds", min=1, max=86400)] = 300,
+    project: Annotated[
+        str | None, typer.Option("--project", help="Target project slug, ID, or root.")
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+) -> None:
+    """Renew an active task lease heartbeat atomically."""
+    svc = _services(ctx)
+    try:
+        proj = svc.registry.resolve_project(_effective_project_arg(ctx, project))
+        t, ev = svc.tasks.heartbeat(
+            proj,
+            task_id,
+            actor=actor,
+            expected_version=expected_version,
+            lease_seconds=lease_seconds,
+        )
+    except Exception as exc:
+        _exit_task_error(exc, as_json=as_json)
+        return
+    if as_json:
+        _emit_json({"task": t.model_dump(), "event": ev.model_dump()})
+    else:
+        console.print(f"Heartbeat renewed for `{t.task_id}` -> v{t.version}")
+
+
+@task_app.command("deadlocks")
+def task_deadlocks(
+    ctx: typer.Context,
+    project: Annotated[
+        str | None, typer.Option("--project", help="Target project slug, ID, or root.")
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+) -> None:
+    """Detect dependency cycles and tasks blocked on cancelled prerequisites."""
+    svc = _services(ctx)
+    try:
+        proj = svc.registry.resolve_project(_effective_project_arg(ctx, project))
+        report = svc.orchestrator.detect_deadlocks(proj)
+    except Exception as exc:
+        _exit_task_error(exc, as_json=as_json)
+        return
+    if as_json:
+        _emit_json(report.model_dump())
+    else:
+        console.print(f"Deadlocked tasks: {len(report.deadlocked_task_ids)}")
+
+
+@task_app.command("dispatch")
+def task_dispatch(
+    ctx: typer.Context,
+    actor: Annotated[str, typer.Option("--actor", help="Claiming worker actor.")],
+    role: Annotated[TaskRole | None, typer.Option("--role")] = None,
+    limit: Annotated[int, typer.Option("--limit", min=1, max=20)] = 1,
+    lease_seconds: Annotated[int, typer.Option("--lease-seconds", min=1, max=86400)] = 300,
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="Plan without claiming.")] = False,
+    project: Annotated[
+        str | None, typer.Option("--project", help="Target project slug, ID, or root.")
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+) -> None:
+    """Dispatch ready non-conflicting tasks while surfacing deadlocks and duplicates."""
+    svc = _services(ctx)
+    try:
+        proj = svc.registry.resolve_project(_effective_project_arg(ctx, project))
+        plan = svc.orchestrator.dispatch_ready(
+            proj,
+            actor=actor,
+            role=role,
+            limit=limit,
+            lease_seconds=lease_seconds,
+            dry_run=dry_run,
+        )
+    except Exception as exc:
+        _exit_task_error(exc, as_json=as_json)
+        return
+    if as_json:
+        _emit_json(plan.model_dump())
+    else:
+        console.print(f"Dispatched {len(plan.dispatched)} task(s); ready={len(plan.ready_tasks)}")
+
+
+@task_app.command("cancel")
+def task_cancel(
+    ctx: typer.Context,
+    task_id: str,
+    actor: Annotated[str, typer.Option("--actor")],
+    expected_version: Annotated[int, typer.Option("--expected-version", min=1)],
+    reason: Annotated[str, typer.Option("--reason")],
+    project: Annotated[
+        str | None, typer.Option("--project", help="Target project slug, ID, or root.")
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+) -> None:
+    """Cancel a task cleanly while keeping downstream dependencies auditable."""
+    svc = _services(ctx)
+    try:
+        proj = svc.registry.resolve_project(_effective_project_arg(ctx, project))
+        t, ev = svc.orchestrator.cancel_task(
+            proj, task_id, actor=actor, expected_version=expected_version, reason=reason
+        )
+    except Exception as exc:
+        _exit_task_error(exc, as_json=as_json)
+        return
+    if as_json:
+        _emit_json({"task": t.model_dump(), "event": ev.model_dump()})
+    else:
+        console.print(f"Cancelled `{t.task_id}` -> v{t.version}")
+
+
 @app.command("local-ask")
 def local_ask(
     prompt: str,
@@ -1826,6 +1944,37 @@ def worktree_compare(ctx: typer.Context, candidate: str) -> None:
         project = svc.registry.resolve_project(_effective_project_arg(ctx, None))
         result = compare_worktrees(project, svc.registry.resolve_project(candidate))
         _emit_json(result.model_dump())
+    except Exception as exc:
+        _exit_task_error(exc, as_json=True)
+
+
+@worktree_app.command("gate")
+def worktree_gate(
+    ctx: typer.Context,
+    candidate: str,
+    task_id: Annotated[
+        str | None, typer.Option("--task", help="Optional candidate task ID for observed check.")
+    ] = None,
+    no_cartograph: Annotated[
+        bool, typer.Option("--no-cartograph", help="Skip Cartograph tree diff.")
+    ] = False,
+) -> None:
+    """Run non-destructive pre-integration verification and user-work safety gates."""
+    svc = _services(ctx)
+    try:
+        project = svc.registry.resolve_project(_effective_project_arg(ctx, None))
+        cand_proj = svc.registry.resolve_project(candidate)
+        gate = svc.orchestrator.gate_worktree_integration(
+            project,
+            cand_proj,
+            candidate_task_id=task_id,
+            use_cartograph=not no_cartograph,
+        )
+        _emit_json(gate.model_dump())
+        if not gate.approved_for_integration:
+            raise typer.Exit(code=4)
+    except typer.Exit:
+        raise
     except Exception as exc:
         _exit_task_error(exc, as_json=True)
 

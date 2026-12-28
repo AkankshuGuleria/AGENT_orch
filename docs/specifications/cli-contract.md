@@ -40,6 +40,7 @@ Every command accepts global options (`--home`, `--project <slug|id>`, `--json`)
 | `agent-orch task evidence <task_id> [--snapshot ID] [--file P] [--ref EV] [--note N] --actor A --expected-version V` | Operational | Attach root-confined non-secret file/evidence refs to a task |
 | `agent-orch task verify-record <task_id> --command C --result passed\|failed\|skipped\|inconclusive --actor A --expected-version V [--file P] [--ref EV] [--note N]` | Operational | Record revision-bound test evidence (`git_head`, `tested_fingerprint`, `tested_files`); rejects manual `observed` promotion (`exit 3`) |
 | `agent-orch task check <task_id> python-syntax\|json-syntax --file P --version V [--actor A]` | Operational | Run isolated non-executing syntax check and record `observed` verification (`exit 1` on failed check) |
+| `agent-orch task heartbeat\|deadlocks\|dispatch\|cancel` | Operational | Renew leases, inspect dependency cycles/cancelled blocks, dispatch non-conflicting ready tasks, or cancel cleanly (`M5.1–M5.3`) |
 | `agent-orch task history <task_id> [--limit N]` | Operational | Read-only ordered append-only event log |
 | `agent-orch task resume <task_id> [--budget N] [--reserve-output R] [--tokenizer ...] [--format auto\|markdown\|json] [--out FILE]` | Operational | Read-only revision-validated resume brief; distinguishes `stale-uncommitted-drift` vs `stale-unrelated` (`exit 6`/`exit 2`) |
 | `agent-orch memory add <layer> <topic> <statement> --file P --line L [--rationale R] [--ttl SEC]` | Operational | Record checkout- and evidence-bound memory with optional `--ttl` expiry and conflict/contradiction checks |
@@ -47,7 +48,7 @@ Every command accepts global options (`--home`, `--project <slug|id>`, `--json`)
 | `agent-orch memory share <memory_id> --to P --approve TEXT --file P --line L` | Operational | Share catalog-allowlisted `procedural` statement with independent destination evidence |
 | `agent-orch handoff <task_id> --to codex\|claude\|cline\|generic-local --out FILE` | Operational | Export signed/verified handoff bundle outside the checkout |
 | `agent-orch resume --verify FILE` | Operational | Verify handoff bundle hashes, prompt determinism, and live checkout state |
-| `agent-orch worktree create\|compare` | Operational | Manage and compare isolated Git worktrees for a registered project |
+| `agent-orch worktree create\|compare\|gate` | Operational | Create/compare isolated Git checkouts and run non-destructive pre-integration verification & dirty-worktree gates (`M5.3–M5.4`) |
 | `agent-orch local-ask "<prompt>" --server ... --model ... --tokenizer-dir ...` | Operational | Run local loopback llama.cpp inference over an untrusted text prompt |
 | `agent-orch audit \| backup \| restore` | Operational | Integrity-check workspace DB, create snapshot backups, or restore to an empty workspace |
 | `agent-orch agent list \| route` | Operational | Probe model/CLI/manual adapters and run zero-paid-API or opt-in remote routing (`M4.1–M4.3`) |

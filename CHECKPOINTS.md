@@ -4,6 +4,20 @@ This file tracks verified milestone completion state so any new AI coding agent 
 
 ---
 
+## Checkpoint: Milestone 5 Complete — DAG Scheduler, Deadlocks, File Locks & Worktree Gate (`2026-12-28`)
+
+### 1. Verification Status Summary
+- **Passed Checks:**
+  - `pytest -v d:\AGENT_ORCH\tests` -> **`71 passed in 633.40s (0:10:33)`** (`0` failed, `0` skipped; includes all M1–M4 tests plus `test_m5_dispatch_file_conflicts_deadlocks_and_duplicates` and `test_m5_worktree_integration_gate_protects_dirty_user_work_and_requires_verification`).
+  - `ruff check d:\AGENT_ORCH\src d:\AGENT_ORCH\tests d:\AGENT_ORCH\benchmarks` -> **`All checks passed!`** (`exit 0`).
+  - `mypy --config-file d:\AGENT_ORCH\pyproject.toml d:\AGENT_ORCH\src` -> **`Success: no issues found in 45 source files`** (`exit 0`).
+- **Implemented (`src/agent_orch/orchestration/scheduler.py`):**
+  - **M5.1–M5.2:** `TaskOrchestrator.dispatch_ready` (atomic non-conflicting task claiming with leases, role filtering, duplicate objective detection), `detect_deadlocks` (dependency cycles + transitive cancelled-prerequisite blocking), `cancel_task`, and CLI commands `task heartbeat|deadlocks|dispatch|cancel`.
+  - **M5.3–M5.4:** `detect_file_conflicts` (preventing concurrent active tasks from mutating overlapping linked files) and non-destructive `gate_worktree_integration` (`worktree gate`), rejecting dirty target user checkouts (`RULE 007`) and unverified/syntax-failing candidates while surfacing `compare_worktrees` overlaps and optional Cartograph `diff_trees`.
+- **Next Recommended Milestones:** **M6.1/M6.3** (`Expanded pluggable verification runner` + `failure diagnostic loop`) or **M3.4 / M9.1–M9.2** (`Controlled A/B & cross-agent handoff benchmark`).
+
+---
+
 ## Checkpoint: Milestone 4 Complete — Model Adapters, Router & External Reasoning (`2026-12-28`)
 
 ### 1. Verification Status Summary

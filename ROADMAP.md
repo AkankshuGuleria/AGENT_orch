@@ -78,10 +78,10 @@ Each milestone is broken into numbered engineering tasks with explicit dependenc
 ---
 
 ## Milestone 5 — Task Orchestration and Isolated Execution
-- M5.1: Durable SQLite DAG task scheduler with role contracts (Orchestrator, Architect, Researcher, Planner, Developer, Debugger, Reviewer, Test, Docs, Integration). **Partial. Roles, immutable prerequisites and the ready queue work. Automated dispatch and role enforcement remain open.**
-- M5.2: Task leases, heartbeats, timeouts, cancellation, deadlock detection, and crash recovery.
-- M5.3: Git worktree manager for parallel isolated agent edits + file conflict detection.
-- M5.4: Uncommitted user work protection and gated integration workflow (`cartograph diff` + verification).
+- M5.1 (Completed): Durable SQLite DAG task scheduler with role contracts, ready queue, duplicate-objective detection, and automated dispatch (`src/agent_orch/orchestration/scheduler.py`, `task ready|dispatch`).
+- M5.2 (Completed): Task leases, heartbeats, cancellation, dependency-cycle / cancelled-prerequisite deadlock detection, and crash recovery (`task heartbeat|deadlocks|cancel|recover`).
+- M5.3 (Completed): Git worktree manager for parallel isolated agent edits + active task file-lock conflict detection (`worktree create|compare`, `detect_file_conflicts`).
+- M5.4 (Completed): Uncommitted user work protection and non-destructive gated integration workflow (`worktree gate` with Cartograph `diff_trees` + isolated verification).
 
 ---
 
